@@ -32,16 +32,16 @@ class StatusChangedNotification extends Notification implements ShouldQueue
         [$title, $url] = $this->meta($notifiable);
 
         return (new MailMessage)
-            ->subject('[SIM-LITABMAS] ' . $title)
+            ->subject('[SIM-LITABMAS] '.$title)
             ->markdown('emails.notifications.status-changed', [
-                'title'         => $title,
-                'url'           => $url,
+                'title' => $title,
+                'url' => $url,
                 'recipientName' => $notifiable->full_name,
                 'proposalTitle' => $this->getProposalTitle(),
-                'oldStatus'     => $this->oldStatus,
-                'newStatus'     => $this->newStatus,
-                'typeLabel'     => $this->typeLabel(),
-                'isAdmin'       => $notifiable->hasAnyRole(['ADMIN', 'SUPERADMIN']),
+                'oldStatus' => $this->oldStatus,
+                'newStatus' => $this->newStatus,
+                'typeLabel' => $this->typeLabel(),
+                'isAdmin' => $notifiable->hasAnyRole(['ADMIN', 'SUPERADMIN']),
             ]);
     }
 
@@ -54,15 +54,15 @@ class StatusChangedNotification extends Notification implements ShouldQueue
             && $notifiable->hasAnyRole(['ADMIN', 'SUPERADMIN']);
 
         return [
-            'type'            => 'status_changed',
+            'type' => 'status_changed',
             'submission_type' => $this->type,
-            'title'           => $title,
-            'url'             => $url,
-            'author_name'     => $isAdmin ? $this->getAuthorName() : null,
-            'proposal_title'  => $this->getProposalTitle(),
-            'old_status'      => $this->oldStatus,
-            'new_status'      => $this->newStatus,
-            'model_id'        => $this->model->id,
+            'title' => $title,
+            'url' => $url,
+            'author_name' => $isAdmin ? $this->getAuthorName() : null,
+            'proposal_title' => $this->getProposalTitle(),
+            'old_status' => $this->oldStatus,
+            'new_status' => $this->newStatus,
+            'model_id' => $this->model->id,
         ];
     }
 
@@ -73,23 +73,23 @@ class StatusChangedNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => $this->model->author?->full_name,
-            default    => $this->model->proposal?->author?->full_name,
+            default => $this->model->proposal?->author?->full_name,
         };
     }
 
     protected function meta(object $notifiable): array
     {
         $title = match ($this->type) {
-            'proposal'        => 'Proposal Status Updated',
+            'proposal' => 'Proposal Status Updated',
             'progress_report' => 'Progress Report Status Updated',
-            'final_report'    => 'Final Report Status Updated',
-            'output'          => 'Output Status Updated',
+            'final_report' => 'Final Report Status Updated',
+            'output' => 'Output Status Updated',
         };
 
         if ($notifiable->hasAnyRole(['REVIEWER'])) {
             $routeName = match ($this->type) {
                 'progress_report' => 'reviewer.review-progress-report',
-                default           => 'reviewer.review-proposal',
+                default => 'reviewer.review-proposal',
             };
 
             return [$title, route($routeName, ['highlight' => $this->model->id])];
@@ -114,17 +114,17 @@ class StatusChangedNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => (bool) ($this->model->is_research ?? true),
-            default    => (bool) ($this->model->proposal?->is_research ?? true),
+            default => (bool) ($this->model->proposal?->is_research ?? true),
         };
     }
 
     protected function typeLabel(): string
     {
         return match ($this->type) {
-            'proposal'        => 'Proposal',
+            'proposal' => 'Proposal',
             'progress_report' => 'Progress Report',
-            'final_report'    => 'Final Report',
-            'output'          => 'Output',
+            'final_report' => 'Final Report',
+            'output' => 'Output',
         };
     }
 
@@ -132,7 +132,7 @@ class StatusChangedNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => $this->model->title ?? '—',
-            default    => $this->model->proposal?->title ?? '—',
+            default => $this->model->proposal?->title ?? '—',
         };
     }
 }

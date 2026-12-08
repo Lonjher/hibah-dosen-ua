@@ -3,6 +3,7 @@
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Forms\UserAcademicProfileForm;
 use App\Livewire\Forms\UserForm;
+use Flux\Flux;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -13,28 +14,38 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use Flux\Flux;
 
-new #[Title('Profile settings')] class extends Component {
+new #[Title('Profile settings')] class extends Component
+{
     use PasswordValidationRules;
     use WithFileUploads;
 
     /* ── Form object (personal info) ── */
     public UserForm $form;
+
     /* ── Form object (academic profile) ── */
     public UserAcademicProfileForm $academicForm;
+
     /* ── Avatar ── */
     public ?TemporaryUploadedFile $avatar = null;
+
     public ?string $existingAvatarUrl = null;
+
     /* ── Password (terpisah, karena butuh current_password) ── */
     public string $current_password = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
+
     /* ── Email code verification ── */
     public bool $showVerificationModal = false;
+
     public string $verification_code = '';
+
     /* ── Verification state tracking ── */
     public bool $wasUnverified = false;
+
     /* ── Tab aktif ── */
     public string $activeTab = 'personal';
 
@@ -53,7 +64,7 @@ new #[Title('Profile settings')] class extends Component {
             $this->academicForm->user_id = $user->id;
         }
 
-        $this->existingAvatarUrl = $user->avatar ? asset('storage/' . $user->avatar) : null;
+        $this->existingAvatarUrl = $user->avatar ? asset('storage/'.$user->avatar) : null;
         $this->wasUnverified = $this->hasUnverifiedEmail;
     }
 
@@ -93,33 +104,39 @@ new #[Title('Profile settings')] class extends Component {
         // Re-load form dengan data user yang fresh (form->update() sudah reset state)
         $this->form->setUser($user);
         $this->avatar = null;
-        $this->existingAvatarUrl = $user->avatar ? asset('storage/' . $user->avatar) : null;
+        $this->existingAvatarUrl = $user->avatar ? asset('storage/'.$user->avatar) : null;
         $this->dispatch('avatar-updated');
         Flux::toast(variant: 'success', text: __('Profile updated.'));
     }
 
     public function updateAcademicProfile(): void
-    {
-        $user = Auth::user();
+{
+    $user = Auth::user();
 
-        $this->academicForm->user_id = $user->id;
+    $this->academicForm->user_id = $user->id;
 
-        $existing = $user->userAcademicProfile;
+    // Cek apakah profil ada di database
+    $existing = $user->userAcademicProfile()->first();
 
-        if ($existing) {
-            $this->academicForm->setProfile($existing);
-            $saved = $this->academicForm->update();
-        } else {
-            $saved = $this->academicForm->create();
-        }
-
-        // Re-hydrate form dari model yang tersimpan (update()/create() sudah reset)
-        $this->academicForm->setProfile($saved->fresh());
-
-        $user->unsetRelation('userAcademicProfile');
-
-        Flux::toast(variant: 'success', text: __('Academic profile saved.'));
+    if ($existing) {
+        // Beritahu form model apa yang akan di-update
+        $this->academicForm->setProfile($existing);
+        $this->academicForm->update();
+    } else {
+        $this->academicForm->create();
     }
+
+    // Refresh state user untuk UI
+    $user->refresh();
+    $user->load('userAcademicProfile');
+
+    // Re-bind data dari DB ke Form agar sinkron
+    if ($user->userAcademicProfile) {
+        $this->academicForm->setProfile($user->userAcademicProfile);
+    }
+
+    Flux::toast(variant: 'success', text: __('Academic profile saved.'));
+}
 
     public function removeAvatar(): void
     {
@@ -170,6 +187,7 @@ new #[Title('Profile settings')] class extends Component {
 
         if ($user->hasVerifiedEmail()) {
             $this->redirectIntended(default: route('dashboard', absolute: false));
+
             return;
         }
 
@@ -218,8 +236,9 @@ new #[Title('Profile settings')] class extends Component {
 
         $user = Auth::user();
 
-        if (!$user->verifyEmailWithCode($this->verification_code)) {
+        if (! $user->verifyEmailWithCode($this->verification_code)) {
             $this->addError('verification_code', 'Kode verifikasi tidak valid atau sudah kedaluwarsa.');
+
             return;
         }
 
@@ -260,7 +279,7 @@ new #[Title('Profile settings')] class extends Component {
     #[Computed]
     public function hasUnverifiedEmail(): bool
     {
-        return Auth::user() instanceof MustVerifyEmail && !Auth::user()->hasVerifiedEmail();
+        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
     }
 
     #[Computed]
@@ -270,7 +289,7 @@ new #[Title('Profile settings')] class extends Component {
         $parts = preg_split('/\s+/', trim($name));
 
         if (count($parts) >= 2) {
-            return strtoupper(mb_substr($parts[0], 0, 1) . mb_substr($parts[1], 0, 1));
+            return strtoupper(mb_substr($parts[0], 0, 1).mb_substr($parts[1], 0, 1));
         }
 
         return strtoupper(mb_substr($name, 0, 2));
@@ -406,7 +425,7 @@ new #[Title('Profile settings')] class extends Component {
                                                     d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
                                             </svg>
                                         </label>
-                                        <input x-ref="fileInput" wire:model="avatar" type="file" accept="image/*"
+                                        <input x-ref="fileInput" wire:model.live="avatar" type="file" accept="image/*"
                                             class="hidden" id="avatar-upload" x-on:change="handleFile($event)" />
                                     @endif
                                 </div>
@@ -798,73 +817,76 @@ new #[Title('Profile settings')] class extends Component {
                     <form wire:submit="updateAcademicProfile" class="p-4 sm:p-5 space-y-4">
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {{-- Prefix Title --}}
-                            <x-input wire:model="academicForm.prefix_title" name="prefix_title" id="prefix_title"
+                            <x-input wire:model.live="academicForm.prefix_title" name="prefix_title" id="prefix_title"
                                 :label="__('Prefix Title')" type="text"
                                 placeholder="{{ __('e.g. Dr., Prof.') }}" icon="academic-cap" />
 
                             {{-- Suffix Title --}}
-                            <x-input wire:model="academicForm.suffix_title" name="suffix_title" id="suffix_title"
+                            <x-input wire:model.live="academicForm.suffix_title" name="suffix_title" id="suffix_title"
                                 :label="__('Suffix Title')" type="text"
                                 placeholder="{{ __('e.g. M.Kom., Ph.D.') }}" icon="academic-cap" />
 
                             {{-- Department --}}
-                            <x-input wire:model="academicForm.department" name="department" id="department"
+                            <x-input wire:model.live="academicForm.department" name="department" id="department"
                                 :label="__('Department')" type="text"
                                 placeholder="{{ __('e.g. Informatics') }}" icon="building-office" />
 
                             {{-- Faculty --}}
-                            <x-input wire:model="academicForm.faculty" name="faculty" id="faculty"
+                            <x-input wire:model.live="academicForm.faculty" name="faculty" id="faculty"
                                 :label="__('Faculty')" type="text"
                                 placeholder="{{ __('e.g. Faculty of Computer Science') }}" icon="building-library" />
 
                             {{-- Expertise (full width) --}}
                             <div class="sm:col-span-2">
-                                <x-input wire:model="academicForm.expertise" name="expertise" id="expertise"
+                                <x-input wire:model.live="academicForm.expertise" name="expertise" id="expertise"
                                     :label="__('Expertise')" type="text"
-                                    placeholder="{{ __('e.g. Machine Learning, Data Mining') }}" icon="light-bulb" />
+                                    placeholder="{{ __('e.g. Machine Learning; Data Mining') }}" icon="light-bulb" />
+                                <p class="mt-1 text-[10px] text-orange-500 dark:text-orange-400">
+                                    {{ __('Use a semicolon (;) to separate each expertise.') }}
+                                </p>
                             </div>
 
                             {{-- Scopus ID --}}
-                            <x-input wire:model="academicForm.scopus_id" name="scopus_id" id="scopus_id"
-                                :label="__('Scopus ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.scopus_id" name="scopus_id" id="scopus_id"
+                                :label="__('Scopus ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Sinta ID --}}
-                            <x-input wire:model="academicForm.sinta_id" name="sinta_id" id="sinta_id"
-                                :label="__('Sinta ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.sinta_id" name="sinta_id" id="sinta_id"
+                                :label="__('Sinta ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Research Gate --}}
-                            <x-input wire:model="academicForm.research_gate" name="research_gate" id="research_gate"
+                            <x-input wire:model.live="academicForm.research_gate" name="research_gate" id="research_gate"
                                 :label="__('ResearchGate')" type="text"
                                 placeholder="{{ __('Profile URL or ID') }}" icon="link" />
 
                             {{-- LinkedIn --}}
-                            <x-input wire:model="academicForm.linked_in" name="linked_in" id="linked_in"
+                            <x-input wire:model.live="academicForm.linked_in" name="linked_in" id="linked_in"
                                 :label="__('LinkedIn')" type="text"
                                 placeholder="{{ __('Profile URL or ID') }}" icon="link" />
 
                             {{-- Researcher ID --}}
-                            <x-input wire:model="academicForm.researcher_id" name="researcher_id" id="researcher_id"
-                                :label="__('Researcher ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.researcher_id" name="researcher_id" id="researcher_id"
+                                :label="__('Researcher ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Google Scholar --}}
-                            <x-input wire:model="academicForm.google_scholar_id" name="google_scholar_id" id="google_scholar_id"
-                                :label="__('Google Scholar ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.google_scholar_id" name="google_scholar_id" id="google_scholar_id"
+                                :label="__('Google Scholar ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- ORCID --}}
-                            <x-input wire:model="academicForm.orchid_id" name="orchid_id" id="orchid_id"
-                                :label="__('ORCID ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.orchid_id" name="orchid_id" id="orchid_id"
+                                :label="__('ORCID ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Academia.edu --}}
-                            <x-input wire:model="academicForm.academia_edu_id" name="academia_edu_id" id="academia_edu_id"
-                                :label="__('Academia.edu ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.academia_edu_id" name="academia_edu_id" id="academia_edu_id"
+                                :label="__('Academia.edu ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Publons --}}
-                            <x-input wire:model="academicForm.publon_id" name="publon_id" id="publon_id"
-                                :label="__('Publons ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.publon_id" name="publon_id" id="publon_id"
+                                :label="__('Publons ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
 
                             {{-- Garuda --}}
-                            <x-input wire:model="academicForm.garuda_id" name="garuda_id" id="garuda_id"
-                                :label="__('Garuda ID')" type="text" icon="identification" />
+                            <x-input wire:model.live="academicForm.garuda_id" name="garuda_id" id="garuda_id"
+                                :label="__('Garuda ID')" type="text" placeholder="{{ __('Profile URL or ID') }}" icon="identification" />
                         </div>
 
                         <div class="flex justify-end border-t border-slate-100 dark:border-zinc-800/70 pt-4">

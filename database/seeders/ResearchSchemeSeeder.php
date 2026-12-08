@@ -15,6 +15,6 @@ class ResearchSchemeSeeder extends Seeder
         // Skema pengabdian (2)
         ResearchScheme::factory()->count(2)->dedication()->create();
 
-        $this->command->info('✅ Research schemes seeded: ' . ResearchScheme::count());
+        $this->command->info('✅ Research schemes seeded: '.ResearchScheme::count());
     }
 }

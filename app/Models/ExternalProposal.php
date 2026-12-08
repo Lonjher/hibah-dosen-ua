@@ -34,14 +34,14 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class ExternalProposal extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
 
     protected function casts(): array
     {
         return [
             'is_research' => 'boolean',
-            'start_date'  => 'date',
-            'end_date'    => 'date',
+            'start_date' => 'date',
+            'end_date' => 'date',
             'fund_amount' => 'integer',
             'is_verified' => 'boolean',
         ];
@@ -161,10 +161,10 @@ class ExternalProposal extends Model
     public function statusMeta(): array
     {
         return match ($this->status) {
-            'ongoing'   => ['label' => 'Ongoing',   'class' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',           'dot' => 'bg-blue-500'],
+            'ongoing' => ['label' => 'Ongoing',   'class' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',           'dot' => 'bg-blue-500'],
             'completed' => ['label' => 'Completed', 'class' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', 'dot' => 'bg-emerald-500'],
             'cancelled' => ['label' => 'Cancelled', 'class' => 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',             'dot' => 'bg-rose-500'],
-            default     => ['label' => ucfirst((string) $this->status), 'class' => 'bg-slate-100 text-slate-600', 'dot' => 'bg-slate-500'],
+            default => ['label' => ucfirst((string) $this->status), 'class' => 'bg-slate-100 text-slate-600', 'dot' => 'bg-slate-500'],
         };
     }
 
@@ -195,7 +195,7 @@ class ExternalProposal extends Model
 
     public function getFundAmountFormattedAttribute(): string
     {
-        return 'Rp ' . number_format((int) $this->fund_amount, 0, ',', '.');
+        return 'Rp '.number_format((int) $this->fund_amount, 0, ',', '.');
     }
 
     public function getDurationAttribute(): string
@@ -207,9 +207,9 @@ class ExternalProposal extends Model
         $start = $this->start_date->format('M Y');
 
         if (! $this->end_date) {
-            return $start . ' — present';
+            return $start.' — present';
         }
 
-        return $start . ' — ' . $this->end_date->format('M Y');
+        return $start.' — '.$this->end_date->format('M Y');
     }
 }

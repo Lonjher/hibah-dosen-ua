@@ -28,13 +28,15 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class ReviewerNote extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
+
     protected function casts(): array
     {
         return [
             'is_approved' => 'boolean',
         ];
     }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()

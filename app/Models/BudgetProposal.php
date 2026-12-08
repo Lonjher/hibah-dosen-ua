@@ -23,7 +23,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class BudgetProposal extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -31,6 +31,7 @@ class BudgetProposal extends Model
             ->logAll()
             ->logOnlyDirty();
     }
+
     public function proposal(): BelongsTo
     {
         return $this->belongsTo(Proposal::class);

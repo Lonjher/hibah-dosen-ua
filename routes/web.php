@@ -15,7 +15,7 @@ Route::view('/', 'welcome')->name('home');
 | Authenticated Routes
 |--------------------------------------------------------------------------
 */
-
+Route::livewire('/experts', 'pages::experts')->name('experts');
 Route::middleware(['auth', 'must.verify.email'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
     Route::middleware('can:superadmin')->prefix('admin')->name('admin.')->group(function () {

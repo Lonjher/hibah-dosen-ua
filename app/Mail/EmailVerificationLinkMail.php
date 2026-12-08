@@ -1,4 +1,5 @@
 <?php
+
 // app/Mail/EmailVerificationLinkMail.php
 
 namespace App\Mail;

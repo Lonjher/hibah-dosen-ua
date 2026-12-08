@@ -20,18 +20,19 @@ class ProposalSeeder extends Seeder
 {
     public function run(): void
     {
-        $users      = User::whereHas('role', fn ($q) => $q->where('role_code', 'USER'))->get();
-        $reviewers  = User::whereHas('role', fn ($q) => $q->where('role_code', 'REVIEWER'))->get();
-        $admins     = User::whereHas('role', fn ($q) => $q->whereIn('role_code', ['ADMIN', 'SUPERADMIN']))->get();
-        $schemes    = ResearchScheme::all();
-        $periods    = Period::all();
+        $users = User::whereHas('role', fn ($q) => $q->where('role_code', 'USER'))->get();
+        $reviewers = User::whereHas('role', fn ($q) => $q->where('role_code', 'REVIEWER'))->get();
+        $admins = User::whereHas('role', fn ($q) => $q->whereIn('role_code', ['ADMIN', 'SUPERADMIN']))->get();
+        $schemes = ResearchScheme::all();
+        $periods = Period::all();
 
         if ($users->isEmpty() || $reviewers->isEmpty() || $schemes->isEmpty() || $periods->isEmpty()) {
             $this->command->warn('⚠️  Base data belum lengkap. Jalankan RoleSeeder, UserSeeder, PeriodSeeder, ResearchSchemeSeeder dulu.');
+
             return;
         }
 
-        $schemesResearch   = $schemes->filter(fn ($s) => str_contains($s->code, 'PD') || str_contains($s->code, 'PT') || str_contains($s->code, 'PKPT'));
+        $schemesResearch = $schemes->filter(fn ($s) => str_contains($s->code, 'PD') || str_contains($s->code, 'PT') || str_contains($s->code, 'PKPT'));
         $schemesDedication = $schemes->filter(fn ($s) => str_contains($s->code, 'PKM'));
 
         if ($schemesResearch->isEmpty()) {
@@ -56,12 +57,12 @@ class ProposalSeeder extends Seeder
             for ($i = 0; $i < $counts['research']; $i++) {
                 $this->createFullProposal(
                     isResearch: true,
-                    year:       $year,
-                    scheme:     $schemesResearch->random(),
-                    user:       $users->random(),
-                    reviewer:   $reviewers->random(),
-                    admin:      $admins->random(),
-                    period:     $periods->first(fn ($p) => str_contains($p->periode, (string) $year)) ?? $periods->first(),
+                    year: $year,
+                    scheme: $schemesResearch->random(),
+                    user: $users->random(),
+                    reviewer: $reviewers->random(),
+                    admin: $admins->random(),
+                    period: $periods->first(fn ($p) => str_contains($p->periode, (string) $year)) ?? $periods->first(),
                 );
                 $totalProposals++;
             }
@@ -70,25 +71,25 @@ class ProposalSeeder extends Seeder
             for ($i = 0; $i < $counts['dedication']; $i++) {
                 $this->createFullProposal(
                     isResearch: false,
-                    year:       $year,
-                    scheme:     $schemesDedication->random(),
-                    user:       $users->random(),
-                    reviewer:   $reviewers->random(),
-                    admin:      $admins->random(),
-                    period:     $periods->first(fn ($p) => str_contains($p->periode, (string) $year)) ?? $periods->first(),
+                    year: $year,
+                    scheme: $schemesDedication->random(),
+                    user: $users->random(),
+                    reviewer: $reviewers->random(),
+                    admin: $admins->random(),
+                    period: $periods->first(fn ($p) => str_contains($p->periode, (string) $year)) ?? $periods->first(),
                 );
                 $totalProposals++;
             }
         }
 
         $this->command->info("✅ Proposals seeded: {$totalProposals}");
-        $this->command->info('   - Progress Reports: ' . ProgressReport::count());
-        $this->command->info('   - Final Reports: '    . FinalReport::count());
-        $this->command->info('   - Outcomes: '          . Outcome::count());
-        $this->command->info('   - Reviewer Notes: '   . ReviewerNote::count());
-        $this->command->info('   - Admin Notes: '      . AdminNote::count());
-        $this->command->info('   - Members: '          . ProposalMember::count());
-        $this->command->info('   - Students: '         . ProposalStudent::count());
+        $this->command->info('   - Progress Reports: '.ProgressReport::count());
+        $this->command->info('   - Final Reports: '.FinalReport::count());
+        $this->command->info('   - Outcomes: '.Outcome::count());
+        $this->command->info('   - Reviewer Notes: '.ReviewerNote::count());
+        $this->command->info('   - Admin Notes: '.AdminNote::count());
+        $this->command->info('   - Members: '.ProposalMember::count());
+        $this->command->info('   - Students: '.ProposalStudent::count());
     }
 
     /**
@@ -120,11 +121,11 @@ class ProposalSeeder extends Seeder
             ->createdIn($year)
             ->state([
                 'research_scheme_id' => $scheme->id,
-                'user_id'            => $user->id,
-                'reviewer_id'        => $hasReviewer ? $reviewer->id : null,
-                'is_research'        => $isResearch,
-                'status'             => $status,
-                'period_id'          => $period->id,
+                'user_id' => $user->id,
+                'reviewer_id' => $hasReviewer ? $reviewer->id : null,
+                'is_research' => $isResearch,
+                'status' => $status,
+                'period_id' => $period->id,
             ])
             ->create();
 
@@ -138,8 +139,8 @@ class ProposalSeeder extends Seeder
         foreach ($otherUsers as $memberUser) {
             ProposalMember::factory()->create([
                 'proposal_id' => $proposal->id,
-                'user_id'     => $memberUser->id,
-                'role'        => 'member',
+                'user_id' => $memberUser->id,
+                'role' => 'member',
             ]);
         }
 
@@ -149,19 +150,21 @@ class ProposalSeeder extends Seeder
 
         // ── 4. Buat budget items ──
         $budgetLimit = (int) $scheme->budget_limit;
-        $remaining   = $budgetLimit;
-        $itemsCount  = rand(3, 5);
+        $remaining = $budgetLimit;
+        $itemsCount = rand(3, 5);
 
         for ($i = 0; $i < $itemsCount; $i++) {
-            if ($remaining <= 0) break;
+            if ($remaining <= 0) {
+                break;
+            }
 
             $maxAmount = (int) ($remaining / max(1, $itemsCount - $i));
-            $amount    = rand(500_000, max(500_001, $maxAmount));
-            $amount    = min($amount, $remaining);
+            $amount = rand(500_000, max(500_001, $maxAmount));
+            $amount = min($amount, $remaining);
 
             BudgetProposal::factory()->create([
                 'proposal_id' => $proposal->id,
-                'amount'      => $amount,
+                'amount' => $amount,
             ]);
 
             $remaining -= $amount;
@@ -200,8 +203,12 @@ class ProposalSeeder extends Seeder
         }
 
         // ── 6. Kalau ACCEPTED → buat ProgressReport ──
-        if ($status !== Proposal::STATUS_ACCEPTED) return;
-        if (! fake()->boolean(80)) return;
+        if ($status !== Proposal::STATUS_ACCEPTED) {
+            return;
+        }
+        if (! fake()->boolean(80)) {
+            return;
+        }
 
         $this->createProgressReport($proposal, $reviewer, $admin);
     }
@@ -214,14 +221,14 @@ class ProposalSeeder extends Seeder
         User $reviewer,
         User $admin,
     ): void {
-        $status      = $this->randomProgressStatus();
+        $status = $this->randomProgressStatus();
         $hasReviewer = in_array($status, ['under_review', 'accepted', 'rejected']);
 
         $progressReport = ProgressReport::factory()
             ->state([
                 'proposal_id' => $proposal->id,
                 'reviewer_id' => $hasReviewer ? $reviewer->id : null,
-                'status'      => $status,
+                'status' => $status,
                 'reviewed_at' => in_array($status, ['accepted', 'rejected']) ? now() : null,
             ])
             ->create();
@@ -249,8 +256,12 @@ class ProposalSeeder extends Seeder
         }
 
         // ── Kalau accepted → buat FinalReport ──
-        if ($status !== 'accepted') return;
-        if (! fake()->boolean(80)) return;
+        if ($status !== 'accepted') {
+            return;
+        }
+        if (! fake()->boolean(80)) {
+            return;
+        }
 
         $this->createFinalReport($proposal, $progressReport, $admin);
     }
@@ -268,7 +279,7 @@ class ProposalSeeder extends Seeder
         $finalReport = FinalReport::factory()
             ->state([
                 'proposal_id' => $proposal->id,
-                'status'      => $status,
+                'status' => $status,
             ])
             ->create();
 
@@ -285,13 +296,17 @@ class ProposalSeeder extends Seeder
         }
 
         // ── Kalau accepted → buat Outcome ──
-        if ($status !== 'accepted') return;
-        if (! fake()->boolean(75)) return;
+        if ($status !== 'accepted') {
+            return;
+        }
+        if (! fake()->boolean(75)) {
+            return;
+        }
 
         $outcome = Outcome::factory()
             ->state([
                 'proposal_id' => $proposal->id,
-                'status'      => $this->randomOutcomeStatus(),
+                'status' => $this->randomOutcomeStatus(),
             ])
             ->create();
 
@@ -327,50 +342,54 @@ class ProposalSeeder extends Seeder
     protected function randomStatus(): string
     {
         $pool = [
-            Proposal::STATUS_SUBMITTED         => 20,
-            Proposal::STATUS_ADMIN_REVISION    => 10,
-            Proposal::STATUS_ADMIN_APPROVED    => 10,
-            Proposal::STATUS_UNDER_REVIEW      => 10,
+            Proposal::STATUS_SUBMITTED => 20,
+            Proposal::STATUS_ADMIN_REVISION => 10,
+            Proposal::STATUS_ADMIN_APPROVED => 10,
+            Proposal::STATUS_UNDER_REVIEW => 10,
             Proposal::STATUS_REVIEWER_REVISION => 5,
             Proposal::STATUS_REVIEWER_APPROVED => 10,
-            Proposal::STATUS_ACCEPTED          => 25,
-            Proposal::STATUS_REJECTED          => 10,
+            Proposal::STATUS_ACCEPTED => 25,
+            Proposal::STATUS_REJECTED => 10,
         ];
+
         return $this->weightedPick($pool);
     }
 
     protected function randomProgressStatus(): string
     {
         $pool = [
-            'pending'      => 5,
-            'submitted'    => 8,
+            'pending' => 5,
+            'submitted' => 8,
             'under_review' => 5,
-            'revised'      => 5,
-            'accepted'     => 15,
-            'rejected'     => 2,
+            'revised' => 5,
+            'accepted' => 15,
+            'rejected' => 2,
         ];
+
         return $this->weightedPick($pool);
     }
 
     protected function randomFinalStatus(): string
     {
         $pool = [
-            'pending'  => 5,
-            'revised'  => 3,
+            'pending' => 5,
+            'revised' => 3,
             'accepted' => 15,
             'rejected' => 2,
         ];
+
         return $this->weightedPick($pool);
     }
 
     protected function randomOutcomeStatus(): string
     {
         $pool = [
-            'pending'  => 3,
-            'revised'  => 2,
+            'pending' => 3,
+            'revised' => 2,
             'accepted' => 15,
             'rejected' => 1,
         ];
+
         return $this->weightedPick($pool);
     }
 
@@ -382,6 +401,7 @@ class ProposalSeeder extends Seeder
                 $expanded[] = $key;
             }
         }
+
         return $expanded[array_rand($expanded)];
     }
 }

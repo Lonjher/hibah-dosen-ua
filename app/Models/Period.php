@@ -24,13 +24,14 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class Period extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
+
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
             'open_from' => 'date',
-            'open_to'   => 'date',
+            'open_to' => 'date',
         ];
     }
 

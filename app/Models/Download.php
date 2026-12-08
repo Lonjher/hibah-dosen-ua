@@ -11,27 +11,28 @@ use Spatie\Activitylog\Models\Concerns\HasActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
 /**
- *@property int $id
- *@property int $user_id
- *@property string $title
- *@property string $description
- *@property string $category'
- *@property string $file_path
- *@property string $file_name
- *@property int $file_size
- *@property string $mime_type
- *@property bool $is_active
- *@property bool $show_on_welcome
- *@property bool $show_on_dashboard
- *@property int $sort_order
- *@property int $download_count
- *@property Carbon $created_at
- *@property Carbon $updated_at
+ * @property int $id
+ * @property int $user_id
+ * @property string $title
+ * @property string $description
+ * @property string $category'
+ * @property string $file_path
+ * @property string $file_name
+ * @property int $file_size
+ * @property string $mime_type
+ * @property bool $is_active
+ * @property bool $show_on_welcome
+ * @property bool $show_on_dashboard
+ * @property int $sort_order
+ * @property int $download_count
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 #[Guarded(['id'])]
 class Download extends Model
 {
     use HasActivity;
+
     protected $casts = [
         'is_active' => 'boolean',
         'show_on_welcome' => 'boolean',
@@ -81,8 +82,9 @@ class Download extends Model
     {
         return Attribute::get(function () {
             $bytes = (int) $this->file_size;
-            if ($bytes <= 0)
+            if ($bytes <= 0) {
                 return '—';
+            }
 
             $units = ['B', 'KB', 'MB', 'GB', 'TB'];
             $i = 0;
@@ -90,18 +92,19 @@ class Download extends Model
                 $bytes /= 1024;
                 $i++;
             }
-            return round($bytes, 2) . ' ' . $units[$i];
+
+            return round($bytes, 2).' '.$units[$i];
         });
     }
 
     protected function fileExtension(): Attribute
     {
-        return Attribute::get(fn() => strtoupper(pathinfo($this->file_name, PATHINFO_EXTENSION) ?: 'FILE'));
+        return Attribute::get(fn () => strtoupper(pathinfo($this->file_name, PATHINFO_EXTENSION) ?: 'FILE'));
     }
 
     protected function publicUrl(): Attribute
     {
-        return Attribute::get(fn() => \Storage::disk('public')->url($this->file_path));
+        return Attribute::get(fn () => \Storage::disk('public')->url($this->file_path));
     }
 
     public function categoryMeta(): array
@@ -113,7 +116,7 @@ class Download extends Model
                 'label' => 'Pedoman',
             ],
             'review_guideline' => [
-                'icon'  => 'clipboard-document-check',
+                'icon' => 'clipboard-document-check',
                 'color' => 'violet',
                 'label' => 'Review Guideline',
             ],
@@ -134,6 +137,7 @@ class Download extends Model
             ],
         };
     }
+
     public static function categoryOptions(): array
     {
         return [

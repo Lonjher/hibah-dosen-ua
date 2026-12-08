@@ -8,8 +8,11 @@ use Livewire\Form;
 class BudgetProposalForm extends Form
 {
     public ?BudgetProposal $budgetProposal = null;
+
     public ?int $proposal_id = null;
+
     public string $item_name = '';
+
     public ?string $amount = null; // ← changed from ?int to ?string
 
     // ═══════════════ Validation ═══════════════
@@ -18,8 +21,8 @@ class BudgetProposalForm extends Form
     {
         return [
             'proposal_id' => ['nullable', 'exists:proposals,id'],
-            'item_name'   => ['required', 'string', 'max:255'],
-            'amount'      => ['required', 'numeric', 'min:0', 'max:999999999999'],
+            'item_name' => ['required', 'string', 'max:255'],
+            'amount' => ['required', 'numeric', 'min:0', 'max:999999999999'],
         ];
     }
 
@@ -27,11 +30,11 @@ class BudgetProposalForm extends Form
     {
         return [
             'item_name.required' => 'Item name is required.',
-            'item_name.max'      => 'Item name must not exceed 255 characters.',
-            'amount.required'    => 'Amount is required.',
-            'amount.numeric'     => 'Amount must be a number.',
-            'amount.min'         => 'Amount cannot be negative.',
-            'amount.max'         => 'Amount is too large.',
+            'item_name.max' => 'Item name must not exceed 255 characters.',
+            'amount.required' => 'Amount is required.',
+            'amount.numeric' => 'Amount must be a number.',
+            'amount.min' => 'Amount cannot be negative.',
+            'amount.max' => 'Amount is too large.',
         ];
     }
 
@@ -40,9 +43,9 @@ class BudgetProposalForm extends Form
     public function setBudgetProposal(BudgetProposal $budgetProposal): void
     {
         $this->budgetProposal = $budgetProposal;
-        $this->proposal_id    = $budgetProposal->proposal_id;
-        $this->item_name      = $budgetProposal->item_name;
-        $this->amount         = (string) $budgetProposal->amount;
+        $this->proposal_id = $budgetProposal->proposal_id;
+        $this->item_name = $budgetProposal->item_name;
+        $this->amount = (string) $budgetProposal->amount;
     }
 
     // ═══════════════ Actions ═══════════════
@@ -56,8 +59,8 @@ class BudgetProposalForm extends Form
 
         $budget = BudgetProposal::create([
             'proposal_id' => $this->proposal_id,
-            'item_name'   => $this->item_name,
-            'amount'      => $amount,
+            'item_name' => $this->item_name,
+            'amount' => $amount,
         ]);
 
         $this->reset('item_name', 'amount');
@@ -79,7 +82,7 @@ class BudgetProposalForm extends Form
 
         $this->budgetProposal->update([
             'item_name' => $this->item_name,
-            'amount'    => $amount,
+            'amount' => $amount,
         ]);
 
         $updated = $this->budgetProposal;

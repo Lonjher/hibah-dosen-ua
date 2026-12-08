@@ -31,14 +31,14 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
         [$title, $url] = $this->meta($notifiable);
 
         return (new MailMessage)
-            ->subject('[HIBAH DOSEN] ' . $title)
+            ->subject('[HIBAH DOSEN] '.$title)
             ->markdown('emails.notifications.new-submission', [
-                'title'         => $title,
-                'url'           => $url,
+                'title' => $title,
+                'url' => $url,
                 'recipientName' => $notifiable->full_name,
-                'actorName'     => $this->getActor()?->full_name ?? 'User',
+                'actorName' => $this->getActor()?->full_name ?? 'User',
                 'proposalTitle' => $this->getProposalTitle(),
-                'typeLabel'     => $this->typeLabel(),
+                'typeLabel' => $this->typeLabel(),
             ]);
     }
 
@@ -47,14 +47,14 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
         [$title, $url] = $this->meta($notifiable);
 
         return [
-            'type'            => 'new_submission',
+            'type' => 'new_submission',
             'submission_type' => $this->type,
-            'title'           => $title,
-            'url'             => $url,
-            'author_name'     => $this->getActor()?->full_name,
-            'actor_name'      => $this->getActor()?->full_name,
-            'proposal_title'  => $this->getProposalTitle(),
-            'model_id'        => $this->model->id,
+            'title' => $title,
+            'url' => $url,
+            'author_name' => $this->getActor()?->full_name,
+            'actor_name' => $this->getActor()?->full_name,
+            'proposal_title' => $this->getProposalTitle(),
+            'model_id' => $this->model->id,
         ];
     }
 
@@ -64,17 +64,17 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
     protected function meta(object $notifiable): array
     {
         $title = match ($this->type) {
-            'proposal'        => 'New Proposal Submitted',
+            'proposal' => 'New Proposal Submitted',
             'progress_report' => 'New Progress Report Submitted',
-            'final_report'    => 'New Final Report Submitted',
-            'output'          => 'New Output Submitted',
+            'final_report' => 'New Final Report Submitted',
+            'output' => 'New Output Submitted',
         };
 
         // Reviewer punya halaman khusus
         if ($notifiable->hasAnyRole(['REVIEWER'])) {
             $routeName = match ($this->type) {
                 'progress_report' => 'reviewer.review-progress-report',
-                default           => 'reviewer.review-proposal',
+                default => 'reviewer.review-proposal',
             };
 
             return [$title, route($routeName, ['highlight' => $this->model->id])];
@@ -104,17 +104,17 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => (bool) ($this->model->is_research ?? true),
-            default    => (bool) ($this->model->proposal?->is_research ?? true),
+            default => (bool) ($this->model->proposal?->is_research ?? true),
         };
     }
 
     protected function typeLabel(): string
     {
         return match ($this->type) {
-            'proposal'        => 'Proposal',
+            'proposal' => 'Proposal',
             'progress_report' => 'Progress Report',
-            'final_report'    => 'Final Report',
-            'output'          => 'Output',
+            'final_report' => 'Final Report',
+            'output' => 'Output',
         };
     }
 
@@ -122,7 +122,7 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => $this->model->author,
-            default    => $this->model->proposal?->author,
+            default => $this->model->proposal?->author,
         };
     }
 
@@ -130,7 +130,7 @@ class NewSubmissionNotification extends Notification implements ShouldQueue
     {
         return match ($this->type) {
             'proposal' => $this->model->title ?? '—',
-            default    => $this->model->proposal?->title ?? '—',
+            default => $this->model->proposal?->title ?? '—',
         };
     }
 }

@@ -29,24 +29,24 @@ class ExternalProposalFactory extends Factory
         $status = $this->determineStatus($startDate, $endDate);
 
         return [
-            'user_id'         => User::factory(),
-            'is_research'     => $isResearch,
-            'title'           => $isResearch
+            'user_id' => User::factory(),
+            'is_research' => $isResearch,
+            'title' => $isResearch
                                     ? $this->researchTitle()
                                     : $this->dedicationTitle(),
-            'scheme'          => $isResearch
+            'scheme' => $isResearch
                                     ? fake()->randomElement($this->researchSchemes())
                                     : fake()->randomElement($this->dedicationSchemes()),
-            'funding_source'  => fake()->randomElement($this->fundingSources()),
-            'role'            => fake()->randomElement(['leader', 'member']),
-            'start_date'      => $startDate->format('Y-m-d'),
-            'end_date'        => $endDate?->format('Y-m-d'),
-            'status'          => $status,
-            'fund_amount'     => $this->fundAmount($isResearch),
-            'description'     => fake()->paragraph(3),
-            'proposal_document_path'   => null, // diisi oleh state/afterCreating jika perlu
-            'report_document_path'   => null, // diisi oleh state/afterCreating jika perlu
-            'is_verified'     => fake()->boolean(60), // 60% verified
+            'funding_source' => fake()->randomElement($this->fundingSources()),
+            'role' => fake()->randomElement(['leader', 'member']),
+            'start_date' => $startDate->format('Y-m-d'),
+            'end_date' => $endDate?->format('Y-m-d'),
+            'status' => $status,
+            'fund_amount' => $this->fundAmount($isResearch),
+            'description' => fake()->paragraph(3),
+            'proposal_document_path' => null, // diisi oleh state/afterCreating jika perlu
+            'report_document_path' => null, // diisi oleh state/afterCreating jika perlu
+            'is_verified' => fake()->boolean(60), // 60% verified
         ];
     }
 
@@ -58,8 +58,8 @@ class ExternalProposalFactory extends Factory
     {
         return $this->state(fn () => [
             'is_research' => true,
-            'title'       => $this->researchTitle(),
-            'scheme'      => fake()->randomElement($this->researchSchemes()),
+            'title' => $this->researchTitle(),
+            'scheme' => fake()->randomElement($this->researchSchemes()),
             'fund_amount' => fake()->numberBetween(20_000_000, 250_000_000),
         ]);
     }
@@ -68,8 +68,8 @@ class ExternalProposalFactory extends Factory
     {
         return $this->state(fn () => [
             'is_research' => false,
-            'title'       => $this->dedicationTitle(),
-            'scheme'      => fake()->randomElement($this->dedicationSchemes()),
+            'title' => $this->dedicationTitle(),
+            'scheme' => fake()->randomElement($this->dedicationSchemes()),
             'fund_amount' => fake()->numberBetween(10_000_000, 100_000_000),
         ]);
     }
@@ -95,27 +95,27 @@ class ExternalProposalFactory extends Factory
     public function ongoing(): static
     {
         return $this->state(fn () => [
-            'status'     => 'ongoing',
+            'status' => 'ongoing',
             'start_date' => fake()->dateTimeBetween('-1 year', 'now')->format('Y-m-d'),
-            'end_date'   => fake()->dateTimeBetween('+3 months', '+2 years')->format('Y-m-d'),
+            'end_date' => fake()->dateTimeBetween('+3 months', '+2 years')->format('Y-m-d'),
         ]);
     }
 
     public function completed(): static
     {
         return $this->state(fn () => [
-            'status'     => 'completed',
+            'status' => 'completed',
             'start_date' => fake()->dateTimeBetween('-3 years', '-1 year')->format('Y-m-d'),
-            'end_date'   => fake()->dateTimeBetween('-11 months', 'now')->format('Y-m-d'),
+            'end_date' => fake()->dateTimeBetween('-11 months', 'now')->format('Y-m-d'),
         ]);
     }
 
     public function cancelled(): static
     {
         return $this->state(fn () => [
-            'status'     => 'cancelled',
+            'status' => 'cancelled',
             'start_date' => fake()->dateTimeBetween('-2 years', '-6 months')->format('Y-m-d'),
-            'end_date'   => fake()->dateTimeBetween('-5 months', 'now')->format('Y-m-d'),
+            'end_date' => fake()->dateTimeBetween('-5 months', 'now')->format('Y-m-d'),
         ]);
     }
 
@@ -168,10 +168,10 @@ class ExternalProposalFactory extends Factory
 
         // 30% chance untuk tambah prefix
         if (fake()->boolean(30)) {
-            $title = fake()->randomElement($prefixes) . $title;
+            $title = fake()->randomElement($prefixes).$title;
         }
 
-        return $title . ' ' . fake()->year();
+        return $title.' '.fake()->year();
     }
 
     protected function dedicationTitle(): string
@@ -203,7 +203,7 @@ class ExternalProposalFactory extends Factory
 
         // Tambah lokasi
         $locations = ['Desa Guluk-Guluk', 'Kecamatan Sumenep', 'Desa Prenduan', 'Kabupaten Pamekasan', 'Desa Batuan'];
-        $title .= ' di ' . fake()->randomElement($locations);
+        $title .= ' di '.fake()->randomElement($locations);
 
         return $title;
     }

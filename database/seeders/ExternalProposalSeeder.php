@@ -22,6 +22,7 @@ class ExternalProposalSeeder extends Seeder
 
         if ($users->isEmpty()) {
             $this->command->warn('No users found. Please run UserSeeder first.');
+
             return;
         }
 
@@ -46,15 +47,15 @@ class ExternalProposalSeeder extends Seeder
         }
 
         // Statistik
-        $total     = ExternalProposal::count();
-        $research  = ExternalProposal::research()->count();
+        $total = ExternalProposal::count();
+        $research = ExternalProposal::research()->count();
         $dedication = ExternalProposal::dedication()->count();
-        $verified  = ExternalProposal::verified()->count();
+        $verified = ExternalProposal::verified()->count();
 
         $this->command->info("✔ Created {$total} external proposals:");
         $this->command->info("  • Research   : {$research}");
         $this->command->info("  • Dedication : {$dedication}");
         $this->command->info("  • Verified   : {$verified}");
-        $this->command->info("  • Unverified : " . ($total - $verified));
+        $this->command->info('  • Unverified : '.($total - $verified));
     }
 }

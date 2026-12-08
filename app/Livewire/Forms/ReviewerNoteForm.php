@@ -10,10 +10,15 @@ class ReviewerNoteForm extends Form
     public ?ReviewerNote $reviewerNote = null;
 
     public ?int $noteable_id = null;
+
     public string $noteable_type = 'proposal';
+
     public ?int $reviewer_id = null;
+
     public ?string $comment = null;
+
     public bool $is_approved = false;
+
     public ?string $recommendation = null;
 
     // ═══════════════ Validation ═══════════════
@@ -111,7 +116,7 @@ class ReviewerNoteForm extends Form
 
     public function update(): ReviewerNote
     {
-        if (!$this->reviewerNote) {
+        if (! $this->reviewerNote) {
             throw new \RuntimeException(
                 'No reviewer note loaded. Call setReviewerNote() before update().'
             );

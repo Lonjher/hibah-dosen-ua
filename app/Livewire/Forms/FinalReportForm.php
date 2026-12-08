@@ -10,11 +10,15 @@ class FinalReportForm extends Form
     public ?FinalReport $finalReport = null;
 
     public ?int $proposal_id = null;
+
     public string $summary = '';
+
     public string $keyword = '';
 
     public ?string $report_path = null;
+
     public ?string $sptb_path = null;
+
     public ?string $submission_proof = null;
 
     public string $status = 'pending';

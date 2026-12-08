@@ -27,7 +27,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class AdminNote extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
 
     public function getActivitylogOptions(): LogOptions
     {

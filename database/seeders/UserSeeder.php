@@ -16,38 +16,38 @@ class UserSeeder extends Seeder
     {
         // === Ambil role_id berdasarkan role_code (UPPERCASE) ===
         $superAdminRole = Role::query()->where('role_code', 'SUPERADMIN')->value('id');
-        $adminRole      = Role::query()->where('role_code', 'ADMIN')->value('id');
-        $reviewerRole   = Role::query()->where('role_code', 'REVIEWER')->value('id');
-        $userRole       = Role::query()->where('role_code', 'USER')->value('id');
+        $adminRole = Role::query()->where('role_code', 'ADMIN')->value('id');
+        $reviewerRole = Role::query()->where('role_code', 'REVIEWER')->value('id');
+        $userRole = Role::query()->where('role_code', 'USER')->value('id');
 
         // === Akun Tetap untuk Testing Manual ===
 
         // 1. Super Admin
         User::create([
-            'nidn'              => '0000000000',
-            'full_name'         => 'Super Admin',
-            'birthday'          => '1990-01-01',
-            'gender'            => 'laki-laki',
-            'address'           => 'Jl. Makan Pahlawan Guluk-guluk Sumenep',
-            'phone_number'      => '6285156752475',
-            'email'             => 'walid.lonjer@gmail.com',
+            'nidn' => '0000000000',
+            'full_name' => 'Super Admin',
+            'birthday' => '1990-01-01',
+            'gender' => 'laki-laki',
+            'address' => 'Jl. Makan Pahlawan Guluk-guluk Sumenep',
+            'phone_number' => '6285156752475',
+            'email' => 'walid.lonjer@gmail.com',
             'email_verified_at' => now(),
-            'password'          => Hash::make('19900101'),
-            'raw_password'      => '19900101',
-            'role_id'           => $superAdminRole,
+            'password' => Hash::make('19900101'),
+            'raw_password' => '19900101',
+            'role_id' => $superAdminRole,
         ]);
 
         User::create([
-            'nidn'              => '0000000001',
-            'full_name'         => 'Admin Hibah',
-            'birthday'          => '1991-02-02',
-            'gender'            => 'laki-laki',
-            'address'           => 'Jl. Makan Pahlawan Guluk-guluk Sumenep',
-            'phone_number'      => '6285156752476',
-            'email'             => 'siaprisetppmua@gmail.com',
-            'password'          => Hash::make('19910102'),
-            'raw_password'      => '19910102',
-            'role_id'           => $adminRole,
+            'nidn' => '0000000001',
+            'full_name' => 'Admin Hibah',
+            'birthday' => '1991-02-02',
+            'gender' => 'laki-laki',
+            'address' => 'Jl. Makan Pahlawan Guluk-guluk Sumenep',
+            'phone_number' => '6285156752476',
+            'email' => 'siaprisetppmua@gmail.com',
+            'password' => Hash::make('19910102'),
+            'raw_password' => '19910102',
+            'role_id' => $adminRole,
         ]);
 
         /**

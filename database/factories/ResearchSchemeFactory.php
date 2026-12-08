@@ -27,11 +27,11 @@ class ResearchSchemeFactory extends Factory
         $scheme = fake()->randomElement($schemes);
 
         return $this->state(fn () => [
-            'name'         => $scheme['name'],
-            'code'         => $scheme['code'] . '-' . fake()->unique()->numerify('###'),
-            'description'  => 'Skema ' . $scheme['name'] . ' untuk dosen.',
+            'name' => $scheme['name'],
+            'code' => $scheme['code'].'-'.fake()->unique()->numerify('###'),
+            'description' => 'Skema '.$scheme['name'].' untuk dosen.',
             'budget_limit' => (string) $scheme['budget'],
-            'is_active'    => true,
+            'is_active' => true,
         ]);
     }
 
@@ -48,11 +48,11 @@ class ResearchSchemeFactory extends Factory
         $scheme = fake()->randomElement($schemes);
 
         return $this->state(fn () => [
-            'name'         => $scheme['name'],
-            'code'         => $scheme['code'] . '-' . fake()->unique()->numerify('###'),
-            'description'  => 'Skema ' . $scheme['name'] . ' untuk dosen.',
+            'name' => $scheme['name'],
+            'code' => $scheme['code'].'-'.fake()->unique()->numerify('###'),
+            'description' => 'Skema '.$scheme['name'].' untuk dosen.',
             'budget_limit' => (string) $scheme['budget'],
-            'is_active'    => true,
+            'is_active' => true,
         ]);
     }
 
@@ -65,11 +65,11 @@ class ResearchSchemeFactory extends Factory
         $scheme = $schemes[0];
 
         return [
-            'name'         => $scheme['name'],
-            'code'         => $scheme['code'] . '-' . fake()->unique()->numerify('###'),
-            'description'  => 'Skema penelitian.',
+            'name' => $scheme['name'],
+            'code' => $scheme['code'].'-'.fake()->unique()->numerify('###'),
+            'description' => 'Skema penelitian.',
             'budget_limit' => (string) $scheme['budget'],
-            'is_active'    => true,
+            'is_active' => true,
         ];
     }
 }

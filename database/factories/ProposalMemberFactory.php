@@ -18,8 +18,8 @@ class ProposalMemberFactory extends Factory
     {
         return [
             'proposal_id' => Proposal::factory(),
-            'user_id'     => User::factory()->user(),
-            'role'        => 'member',
+            'user_id' => User::factory()->user(),
+            'role' => 'member',
         ];
     }
 

@@ -25,7 +25,8 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class ResearchScheme extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
+
     protected function casts(): array
     {
         return [

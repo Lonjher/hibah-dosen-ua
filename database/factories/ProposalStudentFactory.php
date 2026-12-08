@@ -27,11 +27,11 @@ class ProposalStudentFactory extends Factory
     public function definition(): array
     {
         return [
-            'proposal_id'   => Proposal::factory(),
-            'nim'           => fake()->unique()->numerify('20########'),
-            'name'          => fake()->name(),
+            'proposal_id' => Proposal::factory(),
+            'nim' => fake()->unique()->numerify('20########'),
+            'name' => fake()->name(),
             'program_study' => fake()->randomElement($this->programs),
-            'role'          => 'member',
+            'role' => 'member',
         ];
     }
 

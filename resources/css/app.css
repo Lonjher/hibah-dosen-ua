@@ -421,10 +421,6 @@ select:focus[data-flux-control] {
 }
 
 @layer utilities {
-    /* Catatan: .font-heading dan .font-body sekarang di-generate otomatis
-       oleh Tailwind v4 dari @theme (--font-heading & --font-body).
-       Tidak perlu didefinisikan manual lagi. */
-
     .animate-float {
         animation: welcome-float 7s ease-in-out infinite;
     }
@@ -569,10 +565,6 @@ select:focus[data-flux-control] {
         animation: banner-shine 6s ease-in-out infinite;
         animation-delay: 1.5s;
     }
-
-    /* =========================================================
-   TEXTURES — auto-adapt light/dark
-   ========================================================= */
 
     /* ── Grain / noise ── */
     .banner-texture-noise {
@@ -871,6 +863,65 @@ select:focus[data-flux-control] {
         );
         opacity: 0.4;
         mix-blend-mode: multiply;
+    }
+    /* =========================================================
+   GRADIENT BACKGROUND — Experts page
+   Dua layer diagonal bergerak berlawanan arah (kiri-bawah ↔ kanan-atas)
+   ========================================================= */
+
+    @keyframes gradient-diag-1 {
+        0%,
+        100% {
+            background-position: 0% 100%;
+        }
+        50% {
+            background-position: 100% 0%;
+        }
+    }
+
+    @keyframes gradient-diag-2 {
+        0%,
+        100% {
+            background-position: 100% 100%;
+        }
+        50% {
+            background-position: 0% 0%;
+        }
+    }
+
+    .animate-gradient-diag-1 {
+        animation: gradient-diag-1 14s ease-in-out infinite;
+    }
+
+    .animate-gradient-diag-2 {
+        animation: gradient-diag-2 18s ease-in-out infinite;
+    }
+
+    /* Blob drift — sudah ada .animate-blob di welcome inline,
+   tapi belum ada di app.css; tambahkan agar konsisten */
+    @keyframes blob-drift {
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(30px, -20px) scale(1.06);
+        }
+        66% {
+            transform: translate(-20px, 25px) scale(0.96);
+        }
+    }
+
+    .animate-blob {
+        animation: blob-drift 18s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animate-gradient-diag-1,
+        .animate-gradient-diag-2,
+        .animate-blob {
+            animation: none !important;
+        }
     }
 }
 

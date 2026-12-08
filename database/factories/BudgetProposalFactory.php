@@ -23,8 +23,8 @@ class BudgetProposalFactory extends Factory
 
         return [
             'proposal_id' => Proposal::factory(),
-            'item_name'   => fake()->randomElement($items),
-            'amount'      => rand(500_000, 5_000_000),
+            'item_name' => fake()->randomElement($items),
+            'amount' => rand(500_000, 5_000_000),
         ];
     }
 }

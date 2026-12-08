@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\BlockLogoutWhileImpersonating;
+use App\Http\Middleware\MustVerifyEmail;
+use App\Http\Middleware\ValidatePasswordResetToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,11 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'password.reset.token' => \App\Http\Middleware\ValidatePasswordResetToken::class,
-            'must.verify.email'    => \App\Http\Middleware\MustVerifyEmail::class,
+            'password.reset.token' => ValidatePasswordResetToken::class,
+            'must.verify.email' => MustVerifyEmail::class,
         ]);
         $middleware->append([
-            \App\Http\Middleware\BlockLogoutWhileImpersonating::class
+            BlockLogoutWhileImpersonating::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

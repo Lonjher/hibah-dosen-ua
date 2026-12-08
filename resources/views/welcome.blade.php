@@ -410,6 +410,8 @@
                     class="nav-link px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-medium dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-800">Agenda;Timeline</a>
                 <a href="#faq" data-nav
                     class="nav-link px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-medium dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-800">FAQ</a>
+                <a href="{{ route('experts') }}" wire:navigate
+                    class="nav-link px-3 py-1.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-medium dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-800">Experts</a>
             </nav>
 
             {{-- Right actions --}}
@@ -489,6 +491,8 @@
             ; Timeline</a>
             <a href="#faq" @click="mobileOpen=false"
                 class="rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-zinc-200 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400 transition-colors">FAQ</a>
+            <a href="{{ route('experts') }}" @click="mobileOpen=false"
+                class="rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:text-zinc-200 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-400 transition-colors">Experts</a>
         </div>
     </header>
 

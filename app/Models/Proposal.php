@@ -46,14 +46,22 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class Proposal extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
+
     public const STATUS_SUBMITTED = 'submitted';          // SBM
+
     public const STATUS_ADMIN_REVISION = 'admin_revision';     // ADR
+
     public const STATUS_ADMIN_APPROVED = 'admin_approved';     // ADA
+
     public const STATUS_UNDER_REVIEW = 'under_review';       // REV
+
     public const STATUS_REVIEWER_REVISION = 'reviewer_revision';  // RVR
+
     public const STATUS_REVIEWER_APPROVED = 'reviewer_approved';  // RVA
+
     public const STATUS_ACCEPTED = 'accepted';           // ACC
+
     public const STATUS_REJECTED = 'rejected';           // REJ
 
     protected function casts(): array
@@ -155,7 +163,7 @@ class Proposal extends Model
         $users = $this->proposalMembers()
             ->with('user')
             ->get()
-            ->map(fn(ProposalMember $m) => [
+            ->map(fn (ProposalMember $m) => [
                 'id' => $m->id,
                 'type' => 'user',
                 'name' => $m->user?->full_name ?? '—',
@@ -166,7 +174,7 @@ class Proposal extends Model
 
         $students = $this->proposalStudents()
             ->get()
-            ->map(fn(ProposalStudent $s) => [
+            ->map(fn (ProposalStudent $s) => [
                 'id' => $s->id,
                 'type' => 'student',
                 'name' => $s->name,
@@ -255,7 +263,7 @@ class Proposal extends Model
      */
     public function isMutable(): bool
     {
-        return !$this->isFinal();
+        return ! $this->isFinal();
     }
 
     /**
@@ -388,6 +396,7 @@ class Proposal extends Model
             default => self::STATUS_SUBMITTED,
         };
     }
+
     /**
      * Cek apakah user masih memiliki proposal yang belum selesai.
      *
@@ -403,7 +412,7 @@ class Proposal extends Model
             // Kecualikan yang sudah final rejected
             ->where('status', '!=', self::STATUS_REJECTED)
             // Kecualikan yang sudah punya outcome accepted
-            ->whereDoesntHave('outcome', fn($q) => $q->where('status', 'accepted'))
+            ->whereDoesntHave('outcome', fn ($q) => $q->where('status', 'accepted'))
             ->latest()
             ->first();
     }

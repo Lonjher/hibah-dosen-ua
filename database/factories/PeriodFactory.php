@@ -16,16 +16,16 @@ class PeriodFactory extends Factory
     {
         $year = fake()->numberBetween(2021, 2026);
 
-        $periode = "{$year}/" . ($year + 1);
+        $periode = "{$year}/".($year + 1);
 
         $openFrom = "{$year}-08-01";
         $openTo = "{$year}-10-31";
 
         return [
-            'periode'   => $periode,
+            'periode' => $periode,
             'is_active' => false,
             'open_from' => $openFrom,
-            'open_to'   => $openTo,
+            'open_to' => $openTo,
         ];
     }
 
@@ -40,9 +40,9 @@ class PeriodFactory extends Factory
     public function forYear(int $year): static
     {
         return $this->state(fn () => [
-            'periode'   => "{$year}/" . ($year + 1),
-            'open_from' =>"{$year}-08-01",
-            'open_to'   => "{$year}-10-31",
+            'periode' => "{$year}/".($year + 1),
+            'open_from' => "{$year}-08-01",
+            'open_to' => "{$year}-10-31",
         ]);
     }
 }

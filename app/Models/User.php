@@ -16,7 +16,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use App\Models\ExternalProposal;
 use Spatie\Activitylog\Models\Concerns\HasActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -59,6 +58,7 @@ use Spatie\Activitylog\Support\LogOptions;
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasActivity;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -84,7 +84,7 @@ class User extends Authenticatable implements MustVerifyEmail
         $initials = Str::initials($this->full_name, true);
 
         return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1) . Str::substr($initials, -1)
+            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
 
@@ -188,8 +188,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Get the user associated with the User
-     *
-     * @return HasOne
      */
     public function userAcademicProfile(): HasOne
     {

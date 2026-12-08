@@ -10,9 +10,13 @@ class ResearchSchemeForm extends Form
     public ?ResearchScheme $researchScheme = null;
 
     public string $name = '';
+
     public string $code = '';
+
     public string $description = '';
+
     public string $budget_limit = '';
+
     public bool $is_active = true;
 
     // ═══════════════ Validation ═══════════════
@@ -30,7 +34,7 @@ class ResearchSchemeForm extends Form
                 'required',
                 'string',
                 'max:255',
-                'unique:research_schemes,code,' . ($this->researchScheme?->id ?? 'NULL'),
+                'unique:research_schemes,code,'.($this->researchScheme?->id ?? 'NULL'),
             ],
 
             'description' => [
@@ -105,7 +109,7 @@ class ResearchSchemeForm extends Form
 
     public function update(): ResearchScheme
     {
-        if (!$this->researchScheme) {
+        if (! $this->researchScheme) {
             throw new \RuntimeException(
                 'No research scheme loaded. Call setResearchScheme() before update().'
             );

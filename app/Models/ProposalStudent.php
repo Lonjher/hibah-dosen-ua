@@ -25,7 +25,7 @@ use Spatie\Activitylog\Support\LogOptions;
 #[Guarded(['id'])]
 class ProposalStudent extends Model
 {
-    use HasFactory, HasActivity;
+    use HasActivity, HasFactory;
 
     protected function casts(): array
     {
@@ -73,12 +73,12 @@ class ProposalStudent extends Model
             'leader' => [
                 'label' => 'Ketua',
                 'class' => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-                'icon'  => 'user-circle',
+                'icon' => 'user-circle',
             ],
             default => [
                 'label' => 'Anggota',
                 'class' => 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-                'icon'  => 'user',
+                'icon' => 'user',
             ],
         };
     }

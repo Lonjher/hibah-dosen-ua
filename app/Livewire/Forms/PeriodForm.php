@@ -10,8 +10,11 @@ class PeriodForm extends Form
     public ?Period $period = null;
 
     public string $periode = '';
+
     public ?string $open_from = null;
+
     public ?string $open_to = null;
+
     public bool $is_active = false;
 
     // ═══════════════ Validation ═══════════════
@@ -19,9 +22,9 @@ class PeriodForm extends Form
     public function rules(): array
     {
         return [
-            'periode'   => ['required', 'string', 'max:255'],
+            'periode' => ['required', 'string', 'max:255'],
             'open_from' => ['required', 'date'],
-            'open_to'   => ['required', 'date', 'after_or_equal:open_from'],
+            'open_to' => ['required', 'date', 'after_or_equal:open_from'],
             'is_active' => ['boolean'],
         ];
     }
@@ -29,18 +32,18 @@ class PeriodForm extends Form
     public function messages(): array
     {
         return [
-            'periode.required'       => 'Period name is required.',
-            'periode.string'         => 'Period name must be a text.',
-            'periode.max'            => 'Period name must not exceed 255 characters.',
+            'periode.required' => 'Period name is required.',
+            'periode.string' => 'Period name must be a text.',
+            'periode.max' => 'Period name must not exceed 255 characters.',
 
-            'open_from.required'     => 'Start date is required.',
-            'open_from.date'         => 'Start date must be a valid date.',
+            'open_from.required' => 'Start date is required.',
+            'open_from.date' => 'Start date must be a valid date.',
 
-            'open_to.required'       => 'End date is required.',
-            'open_to.date'           => 'End date must be a valid date.',
+            'open_to.required' => 'End date is required.',
+            'open_to.date' => 'End date must be a valid date.',
             'open_to.after_or_equal' => 'End date must be the same as or later than the start date.',
 
-            'is_active.boolean'      => 'Active status must be true or false.',
+            'is_active.boolean' => 'Active status must be true or false.',
         ];
     }
 
@@ -48,10 +51,10 @@ class PeriodForm extends Form
 
     public function setPeriod(Period $period): void
     {
-        $this->period    = $period;
-        $this->periode   = $period->periode;
+        $this->period = $period;
+        $this->periode = $period->periode;
         $this->open_from = $period->open_from?->format('Y-m-d');
-        $this->open_to   = $period->open_to?->format('Y-m-d');
+        $this->open_to = $period->open_to?->format('Y-m-d');
         $this->is_active = (bool) $period->is_active;
     }
 
@@ -68,9 +71,9 @@ class PeriodForm extends Form
         }
 
         $period = Period::create([
-            'periode'   => $this->periode,
+            'periode' => $this->periode,
             'open_from' => $this->open_from,
-            'open_to'   => $this->open_to,
+            'open_to' => $this->open_to,
             'is_active' => $this->is_active,
         ]);
 
@@ -95,9 +98,9 @@ class PeriodForm extends Form
         }
 
         $this->period->update([
-            'periode'   => $this->periode,
+            'periode' => $this->periode,
             'open_from' => $this->open_from,
-            'open_to'   => $this->open_to,
+            'open_to' => $this->open_to,
             'is_active' => $this->is_active,
         ]);
 

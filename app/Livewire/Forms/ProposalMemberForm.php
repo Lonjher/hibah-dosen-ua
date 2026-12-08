@@ -9,9 +9,11 @@ class ProposalMemberForm extends Form
 {
     public ?ProposalMember $proposalMember = null;
 
-    public ?int    $proposal_id = null;
-    public ?int    $user_id = null;
-    public string  $role = 'member';
+    public ?int $proposal_id = null;
+
+    public ?int $user_id = null;
+
+    public string $role = 'member';
 
     // ═══════════════ Validation ═══════════════
 
@@ -19,7 +21,7 @@ class ProposalMemberForm extends Form
     {
         return [
             'proposal_id' => ['required', 'exists:proposals,id'],
-            'user_id'     => [
+            'user_id' => [
                 'required',
                 'exists:users,id',
                 // Unique: satu user hanya boleh muncul 1x per proposal
@@ -35,7 +37,7 @@ class ProposalMemberForm extends Form
                     }
                 },
             ],
-            'role'        => ['required', 'string', 'in:leader,member'],
+            'role' => ['required', 'string', 'in:leader,member'],
         ];
     }
 
@@ -43,13 +45,13 @@ class ProposalMemberForm extends Form
     {
         return [
             'proposal_id.required' => 'Proposal is required.',
-            'proposal_id.exists'   => 'Invalid proposal.',
+            'proposal_id.exists' => 'Invalid proposal.',
 
-            'user_id.required'     => 'Anggota wajib dipilih.',
-            'user_id.exists'       => 'Anggota tidak valid.',
+            'user_id.required' => 'Anggota wajib dipilih.',
+            'user_id.exists' => 'Anggota tidak valid.',
 
-            'role.required'        => 'Role is required.',
-            'role.in'              => 'Role harus leader atau member.',
+            'role.required' => 'Role is required.',
+            'role.in' => 'Role harus leader atau member.',
         ];
     }
 
@@ -58,9 +60,9 @@ class ProposalMemberForm extends Form
     public function setProposalMember(ProposalMember $member): void
     {
         $this->proposalMember = $member;
-        $this->proposal_id    = $member->proposal_id;
-        $this->user_id        = $member->user_id;
-        $this->role           = $member->role;
+        $this->proposal_id = $member->proposal_id;
+        $this->user_id = $member->user_id;
+        $this->role = $member->role;
     }
 
     // ═══════════════ Actions ═══════════════
@@ -71,8 +73,8 @@ class ProposalMemberForm extends Form
 
         $member = ProposalMember::create([
             'proposal_id' => $this->proposal_id,
-            'user_id'     => $this->user_id,
-            'role'        => $this->role,
+            'user_id' => $this->user_id,
+            'role' => $this->role,
         ]);
 
         $this->reset('user_id', 'role');
@@ -93,7 +95,7 @@ class ProposalMemberForm extends Form
 
         $this->proposalMember->update([
             'user_id' => $this->user_id,
-            'role'    => $this->role,
+            'role' => $this->role,
         ]);
 
         $updated = $this->proposalMember;

@@ -6,6 +6,7 @@ use App\Models\Period;
 use App\Models\Proposal;
 use App\Models\ResearchScheme;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,16 +20,16 @@ class ProposalFactory extends Factory
     {
         return [
             'research_scheme_id' => ResearchScheme::factory(),
-            'user_id'            => User::factory()->user(),
-            'reviewer_id'        => null,
-            'title'              => fake()->sentence(6),
-            'summary'            => fake()->paragraph(6),
-            'keywords'           => implode(', ', fake()->words(4)),
-            'is_research'        => true,
-            'file_path'          => 'proposals/dummy-' . fake()->uuid() . '.pdf',
-            'rab_path'           => 'rab/dummy-' . fake()->uuid() . '.xlsx',
-            'status'             => Proposal::STATUS_SUBMITTED,
-            'period_id'          => Period::factory(),
+            'user_id' => User::factory()->user(),
+            'reviewer_id' => null,
+            'title' => fake()->sentence(6),
+            'summary' => fake()->paragraph(6),
+            'keywords' => implode(', ', fake()->words(4)),
+            'is_research' => true,
+            'file_path' => 'proposals/dummy-'.fake()->uuid().'.pdf',
+            'rab_path' => 'rab/dummy-'.fake()->uuid().'.xlsx',
+            'status' => Proposal::STATUS_SUBMITTED,
+            'period_id' => Period::factory(),
         ];
     }
 
@@ -36,12 +37,12 @@ class ProposalFactory extends Factory
 
     public function research(): static
     {
-        return $this->state(fn() => ['is_research' => true]);
+        return $this->state(fn () => ['is_research' => true]);
     }
 
     public function dedication(): static
     {
-        return $this->state(fn() => ['is_research' => false]);
+        return $this->state(fn () => ['is_research' => false]);
     }
 
     // ═══════════════ STATUS ═══════════════
@@ -51,8 +52,8 @@ class ProposalFactory extends Factory
      */
     public function submitted(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_SUBMITTED,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_SUBMITTED,
             'reviewer_id' => null,
         ]);
     }
@@ -62,8 +63,8 @@ class ProposalFactory extends Factory
      */
     public function adminRevision(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_ADMIN_REVISION,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_ADMIN_REVISION,
             'reviewer_id' => null,
         ]);
     }
@@ -73,8 +74,8 @@ class ProposalFactory extends Factory
      */
     public function adminApproved(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_ADMIN_APPROVED,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_ADMIN_APPROVED,
             'reviewer_id' => null,
         ]);
     }
@@ -84,8 +85,8 @@ class ProposalFactory extends Factory
      */
     public function underReview(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_UNDER_REVIEW,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_UNDER_REVIEW,
             'reviewer_id' => User::factory()->reviewer(),
         ]);
     }
@@ -95,8 +96,8 @@ class ProposalFactory extends Factory
      */
     public function reviewerRevision(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_REVIEWER_REVISION,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_REVIEWER_REVISION,
             'reviewer_id' => User::factory()->reviewer(),
         ]);
     }
@@ -106,8 +107,8 @@ class ProposalFactory extends Factory
      */
     public function reviewerApproved(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_REVIEWER_APPROVED,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_REVIEWER_APPROVED,
             'reviewer_id' => User::factory()->reviewer(),
         ]);
     }
@@ -117,8 +118,8 @@ class ProposalFactory extends Factory
      */
     public function accepted(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_ACCEPTED,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_ACCEPTED,
             'reviewer_id' => User::factory()->reviewer(),
         ]);
     }
@@ -128,8 +129,8 @@ class ProposalFactory extends Factory
      */
     public function rejected(): static
     {
-        return $this->state(fn() => [
-            'status'      => Proposal::STATUS_REJECTED,
+        return $this->state(fn () => [
+            'status' => Proposal::STATUS_REJECTED,
             'reviewer_id' => User::factory()->reviewer(),
         ]);
     }
@@ -141,17 +142,17 @@ class ProposalFactory extends Factory
      */
     public function createdIn(string $year): static
     {
-        $year = (int) explode('/',$year)[0];
-        $date = \Carbon\Carbon::create(
-            year:   $year,
-            month:  rand(1, 12),
-            day:    rand(1, 28),
-            hour:   rand(8, 17),
+        $year = (int) explode('/', $year)[0];
+        $date = Carbon::create(
+            year: $year,
+            month: rand(1, 12),
+            day: rand(1, 28),
+            hour: rand(8, 17),
             minute: rand(0, 59),
             second: rand(0, 59),
         );
 
-        return $this->state(fn() => [
+        return $this->state(fn () => [
             'created_at' => $date,
             'updated_at' => $date,
         ]);

@@ -11,15 +11,25 @@ class UserForm extends Form
     public ?User $user = null;
 
     public string $nidn = '';
+
     public string $full_name = '';
+
     public ?string $birthday = null;
+
     public string $gender = '';
+
     public string $address = '';
+
     public ?string $phone_number = null;
+
     public ?string $email = '';
+
     public ?string $password = null;
+
     public ?string $raw_password = null;
+
     public ?string $password_confirmation = null;
+
     public ?int $role_id = null;
 
     // ═══════════════ Validation ═══════════════
@@ -33,7 +43,7 @@ class UserForm extends Form
                 'required',
                 'string',
                 'max:255',
-                'unique:users,nidn,' . $userId,
+                'unique:users,nidn,'.$userId,
             ],
 
             'full_name' => [
@@ -69,7 +79,7 @@ class UserForm extends Form
                 'required',
                 'email',
                 'max:255',
-                'unique:users,email,' . $userId,
+                'unique:users,email,'.$userId,
             ],
 
             'password' => $this->user
@@ -171,7 +181,7 @@ class UserForm extends Form
 
     public function update(): User
     {
-        if (!$this->user) {
+        if (! $this->user) {
             throw new \RuntimeException(
                 'No user loaded. Call setUser() before update().'
             );

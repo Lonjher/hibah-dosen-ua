@@ -15,13 +15,13 @@ class OutcomeFactory extends Factory
 
     protected array $levelWeights = [
         'Reputable International Journal' => 1,
-        'International'                   => 3,
-        'Sinta 1'                         => 4,
-        'Sinta 2'                         => 6,
-        'Sinta 3'                         => 7,
-        'Sinta 4'                         => 5,
-        'Sinta 5'                         => 3,
-        'Sinta 6'                         => 2,
+        'International' => 3,
+        'Sinta 1' => 4,
+        'Sinta 2' => 6,
+        'Sinta 3' => 7,
+        'Sinta 4' => 5,
+        'Sinta 5' => 3,
+        'Sinta 6' => 2,
     ];
 
     public function definition(): array
@@ -38,20 +38,35 @@ class OutcomeFactory extends Factory
         ];
 
         return [
-            'proposal_id'  => Proposal::factory()->accepted(),
+            'proposal_id' => Proposal::factory()->accepted(),
             'journal_name' => fake()->randomElement($journals),
-            'journal_link' => 'https://journal.example.com/article/' . fake()->uuid(),
-            'edition'      => 'Vol. ' . rand(1, 12),
-            'volume'       => (string) rand(1, 20),
-            'level'        => $this->weightedRandomLevel(),
-            'status'       => 'pending',
+            'journal_link' => 'https://journal.example.com/article/'.fake()->uuid(),
+            'edition' => 'Vol. '.rand(1, 12),
+            'volume' => (string) rand(1, 20),
+            'level' => $this->weightedRandomLevel(),
+            'status' => 'pending',
         ];
     }
 
-    public function pending(): static  { return $this->state(fn () => ['status' => 'pending']); }
-    public function revised(): static  { return $this->state(fn () => ['status' => 'revised']); }
-    public function accepted(): static { return $this->state(fn () => ['status' => 'accepted']); }
-    public function rejected(): static { return $this->state(fn () => ['status' => 'rejected']); }
+    public function pending(): static
+    {
+        return $this->state(fn () => ['status' => 'pending']);
+    }
+
+    public function revised(): static
+    {
+        return $this->state(fn () => ['status' => 'revised']);
+    }
+
+    public function accepted(): static
+    {
+        return $this->state(fn () => ['status' => 'accepted']);
+    }
+
+    public function rejected(): static
+    {
+        return $this->state(fn () => ['status' => 'rejected']);
+    }
 
     protected function weightedRandomLevel(): string
     {
@@ -61,6 +76,7 @@ class OutcomeFactory extends Factory
                 $pool[] = $level;
             }
         }
+
         return $pool[array_rand($pool)];
     }
 

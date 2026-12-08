@@ -25,35 +25,35 @@ class UserImportService
     public const COLUMN_GUIDE = [
         'nidn' => [
             'required' => true,
-            'notes'    => '8–20 digits, must be unique',
+            'notes' => '8–20 digits, must be unique',
         ],
         'full_name' => [
             'required' => true,
-            'notes'    => 'Full name of the :role',
+            'notes' => 'Full name of the :role',
         ],
         'email' => [
             'required' => true,
-            'notes'    => 'Must be a valid email and unique',
+            'notes' => 'Must be a valid email and unique',
         ],
         'birthday' => [
             'required' => true,
-            'notes'    => 'Format <code>YYYY-MM-DD</code>, e.g. <code>1990-05-15</code>',
+            'notes' => 'Format <code>YYYY-MM-DD</code>, e.g. <code>1990-05-15</code>',
         ],
         'gender' => [
             'required' => true,
-            'notes'    => '<code>laki-laki</code> or <code>perempuan</code>',
+            'notes' => '<code>laki-laki</code> or <code>perempuan</code>',
         ],
         'address' => [
             'required' => true,
-            'notes'    => 'Full address',
+            'notes' => 'Full address',
         ],
         'password' => [
             'required' => false,
-            'notes'    => 'Min. 8 characters. Leave empty to use NIDN as the default password',
+            'notes' => 'Min. 8 characters. Leave empty to use NIDN as the default password',
         ],
         'phone_number' => [
             'required' => false,
-            'notes'    => 'Phone number, e.g. <code>081234567890</code>',
+            'notes' => 'Phone number, e.g. <code>081234567890</code>',
         ],
     ];
 
@@ -73,9 +73,9 @@ class UserImportService
         $rows = [];
         foreach (self::COLUMN_GUIDE as $column => $meta) {
             $rows[] = [
-                'column'   => $column,
+                'column' => $column,
                 'required' => $meta['required'],
-                'notes'    => __($meta['notes'], ['role' => $role]),
+                'notes' => __($meta['notes'], ['role' => $role]),
             ];
         }
 
@@ -104,7 +104,7 @@ class UserImportService
     /* ─── Template download ─── */
     public function buildTemplate(): Spreadsheet
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $headers = self::allColumns();
@@ -146,18 +146,19 @@ class UserImportService
             $data = $this->readExcel($file);
         } catch (\Throwable $e) {
             report($e);
-            return ['rows' => [], 'error' => 'Could not read file: ' . $e->getMessage()];
+
+            return ['rows' => [], 'error' => 'Could not read file: '.$e->getMessage()];
         }
 
         if (empty($data)) {
             return ['rows' => [], 'error' => 'File is empty.'];
         }
 
-        $header  = array_map(fn ($h) => strtolower(trim((string) $h)), $data[0]);
+        $header = array_map(fn ($h) => strtolower(trim((string) $h)), $data[0]);
         $missing = array_diff(self::requiredColumns(), $header);
 
         if (! empty($missing)) {
-            return ['rows' => [], 'error' => 'Missing required columns: ' . implode(', ', $missing)];
+            return ['rows' => [], 'error' => 'Missing required columns: '.implode(', ', $missing)];
         }
 
         $rows = $this->validateRows($data, $header);
@@ -181,7 +182,7 @@ class UserImportService
 
         $created = 0;
         $updated = 0;
-        $failed  = [];
+        $failed = [];
 
         foreach ($validRows as $row) {
             try {
@@ -197,7 +198,7 @@ class UserImportService
             'created' => $created,
             'updated' => $updated,
             'skipped' => count($rows) - count($validRows),
-            'failed'  => $failed,
+            'failed' => $failed,
         ];
     }
 
@@ -207,8 +208,8 @@ class UserImportService
         $ext = strtolower($file->getClientOriginalExtension());
 
         $reader = match ($ext) {
-            'xlsx' => new Xlsx(),
-            'xls'  => new Xls(),
+            'xlsx' => new Xlsx,
+            'xls' => new Xls,
             default => throw new \InvalidArgumentException(
                 'Unsupported file type. Only .xlsx and .xls are allowed.'
             ),
@@ -250,7 +251,7 @@ class UserImportService
         $errors = [];
         $existingUser = null;
         $row['full_name'] = $this->toTitleCase($row['full_name']);
-        $row['address']   = $this->toTitleCase($row['address']);
+        $row['address'] = $this->toTitleCase($row['address']);
 
         if ($row['nidn'] === '') {
             $errors[] = 'NIDN required';
@@ -300,16 +301,20 @@ class UserImportService
             $errors[] = 'Password min. 8 characters';
         }
 
-        if ($row['nidn'] !== '')   $seenNidn[$row['nidn']] = true;
-        if ($row['email'] !== '')  $seenEmail[strtolower($row['email'])] = true;
+        if ($row['nidn'] !== '') {
+            $seenNidn[$row['nidn']] = true;
+        }
+        if ($row['email'] !== '') {
+            $seenEmail[strtolower($row['email'])] = true;
+        }
 
         return [
-            'row'         => $rowNum,
-            'data'        => $row,
-            'errors'      => $errors,
-            'valid'       => empty($errors),
+            'row' => $rowNum,
+            'data' => $row,
+            'errors' => $errors,
+            'valid' => empty($errors),
             'existing_id' => $existingUser?->id,
-            'action'      => $existingUser ? 'update' : 'create',
+            'action' => $existingUser ? 'update' : 'create',
         ];
     }
 
@@ -318,28 +323,29 @@ class UserImportService
         $data = $row['data'];
 
         $attributes = [
-            'role_id'           => $roleId,
-            'full_name'         => $data['full_name'],
-            'email'             => $data['email'],
-            'birthday'          => date('Y-m-d', strtotime($data['birthday'])),
+            'role_id' => $roleId,
+            'full_name' => $data['full_name'],
+            'email' => $data['email'],
+            'birthday' => date('Y-m-d', strtotime($data['birthday'])),
             'email_verified_at' => now(),
-            'gender'            => strtolower($data['gender']),
-            'phone_number'      => $data['phone_number'] ?? null,
-            'address'           => $data['address'],
+            'gender' => strtolower($data['gender']),
+            'phone_number' => $data['phone_number'] ?? null,
+            'address' => $data['address'],
         ];
 
         if (! empty($data['password'])) {
-            $attributes['password']     = Hash::make($data['password']);
+            $attributes['password'] = Hash::make($data['password']);
             $attributes['raw_password'] = $data['password'];
         }
 
         if ($row['existing_id']) {
             User::where('id', $row['existing_id'])->update($attributes);
+
             return 'update';
         }
 
         if (empty($data['password'])) {
-            $attributes['password']     = Hash::make($data['nidn']);
+            $attributes['password'] = Hash::make($data['nidn']);
             $attributes['raw_password'] = $data['nidn'];
         }
         $attributes['nidn'] = $data['nidn'];

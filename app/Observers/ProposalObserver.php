@@ -2,9 +2,8 @@
 
 namespace App\Observers;
 
-use App\Models\Proposal;
-use App\Models\User;
 use App\Concerns\NotifiesSubmission;
+use App\Models\User;
 
 class ProposalObserver
 {

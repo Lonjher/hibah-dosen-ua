@@ -9,10 +9,14 @@ class ProposalStudentForm extends Form
 {
     public ?ProposalStudent $proposalStudent = null;
 
-    public ?int   $proposal_id = null;
+    public ?int $proposal_id = null;
+
     public string $nim = '';
+
     public string $name = '';
+
     public string $program_study = '';
+
     public string $role = 'member';
 
     // ═══════════════ Validation ═══════════════
@@ -20,8 +24,8 @@ class ProposalStudentForm extends Form
     public function rules(): array
     {
         return [
-            'proposal_id'   => ['required', 'exists:proposals,id'],
-            'nim'           => [
+            'proposal_id' => ['required', 'exists:proposals,id'],
+            'nim' => [
                 'required',
                 'string',
                 'max:50',
@@ -38,29 +42,29 @@ class ProposalStudentForm extends Form
                     }
                 },
             ],
-            'name'          => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'program_study' => ['required', 'string', 'max:255'],
-            'role'          => ['required', 'string', 'in:leader,member'],
+            'role' => ['required', 'string', 'in:leader,member'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'proposal_id.required'   => 'Proposal is required.',
-            'proposal_id.exists'     => 'Invalid proposal.',
+            'proposal_id.required' => 'Proposal is required.',
+            'proposal_id.exists' => 'Invalid proposal.',
 
-            'nim.required'           => 'NIM wajib diisi.',
-            'nim.max'                => 'NIM maksimal 50 karakter.',
+            'nim.required' => 'NIM wajib diisi.',
+            'nim.max' => 'NIM maksimal 50 karakter.',
 
-            'name.required'          => 'Nama mahasiswa wajib diisi.',
-            'name.max'               => 'Nama maksimal 255 karakter.',
+            'name.required' => 'Nama mahasiswa wajib diisi.',
+            'name.max' => 'Nama maksimal 255 karakter.',
 
             'program_study.required' => 'Program studi wajib diisi.',
-            'program_study.max'      => 'Program studi maksimal 255 karakter.',
+            'program_study.max' => 'Program studi maksimal 255 karakter.',
 
-            'role.required'          => 'Role is required.',
-            'role.in'                => 'Role harus leader atau member.',
+            'role.required' => 'Role is required.',
+            'role.in' => 'Role harus leader atau member.',
         ];
     }
 
@@ -69,11 +73,11 @@ class ProposalStudentForm extends Form
     public function setProposalStudent(ProposalStudent $student): void
     {
         $this->proposalStudent = $student;
-        $this->proposal_id     = $student->proposal_id;
-        $this->nim             = $student->nim;
-        $this->name            = $student->name;
-        $this->program_study   = $student->program_study;
-        $this->role            = $student->role;
+        $this->proposal_id = $student->proposal_id;
+        $this->nim = $student->nim;
+        $this->name = $student->name;
+        $this->program_study = $student->program_study;
+        $this->role = $student->role;
     }
 
     // ═══════════════ Actions ═══════════════
@@ -83,11 +87,11 @@ class ProposalStudentForm extends Form
         $this->validate();
 
         $student = ProposalStudent::create([
-            'proposal_id'   => $this->proposal_id,
-            'nim'           => $this->nim,
-            'name'          => $this->name,
+            'proposal_id' => $this->proposal_id,
+            'nim' => $this->nim,
+            'name' => $this->name,
             'program_study' => $this->program_study,
-            'role'          => $this->role,
+            'role' => $this->role,
         ]);
 
         $this->reset('nim', 'name', 'program_study', 'role');
@@ -107,10 +111,10 @@ class ProposalStudentForm extends Form
         $this->validate();
 
         $this->proposalStudent->update([
-            'nim'           => $this->nim,
-            'name'          => $this->name,
+            'nim' => $this->nim,
+            'name' => $this->name,
             'program_study' => $this->program_study,
-            'role'          => $this->role,
+            'role' => $this->role,
         ]);
 
         $updated = $this->proposalStudent;
