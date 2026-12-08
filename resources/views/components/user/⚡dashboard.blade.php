@@ -5,9 +5,16 @@ use App\Models\Period;
 use App\Models\Proposal;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 new #[Title('Dashboard')] class extends Component {
     public string $periodFilter = 'all';
+
+    #[Computed]
+    public function hasAcademicProfile(): bool
+    {
+        return Auth::user()->userAcademicProfile()->exists();
+    }
 
     public function mount(): void
     {
@@ -24,10 +31,6 @@ new #[Title('Dashboard')] class extends Component {
     {
         return $this->periodFilter === 'all' ? null : Period::find((int) $this->periodFilter);
     }
-
-    /* ============================================================
-     |  BASE QUERY — user as Leader OR Member
-     ============================================================ */
 
     protected function baseProposalQuery(?Period $period = null)
     {
@@ -241,6 +244,54 @@ new #[Title('Dashboard')] class extends Component {
 ?>
 
 <div class="p-3 sm:p-4 space-y-3">
+
+    @if (! $this->hasAcademicProfile)
+        <div class="mt-2 mx-2 sm:mx-4 rounded-2xl sm:rounded-full sticky top-2 z-30
+                    bg-amber-50/95 dark:bg-amber-950/40 backdrop-blur-md
+                    border border-amber-300/80 dark:border-amber-700/60
+                    shadow-sm shadow-amber-500/10 dark:shadow-amber-950/40">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-1.5
+                        flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+
+                {{-- Info --}}
+                <div class="flex items-center gap-2 min-w-0">
+                    {{-- Warning icon --}}
+                    <span class="relative flex shrink-0 w-5 h-5 items-center justify-center
+                                rounded-full bg-amber-200 dark:bg-amber-900/60">
+                        <span class="absolute inset-0 rounded-full bg-amber-400/40 animate-ping"></span>
+                        <flux:icon.exclamation-triangle class="relative size-3 text-amber-700 dark:text-amber-300" />
+                    </span>
+
+                    {{-- Text --}}
+                    <p class="text-[11px] sm:text-[11.5px] font-medium min-w-0
+                            text-amber-900/80 dark:text-amber-100/80">
+                        <span class="font-semibold text-amber-800 dark:text-amber-200">
+                            {{ __('Warning:') }}
+                        </span>
+                        <span>{{ __('Your academic profile is not complete.') }}</span>
+                        <span class="hidden lg:inline text-amber-700 dark:text-amber-300">
+                            {{ __('Please complete it to unlock all features.') }}
+                        </span>
+                    </p>
+                </div>
+
+                {{-- Action button --}}
+                <a href="{{ route('profile.edit') }}"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5
+                        w-full sm:w-auto px-3 py-1.5 sm:py-1 rounded-full
+                        text-[11px] font-semibold
+                        text-white
+                        bg-amber-600 hover:bg-amber-700
+                        dark:bg-amber-700 dark:hover:bg-amber-600
+                        shadow-sm shadow-amber-500/30
+                        active:scale-[0.97] transition-all">
+                    <flux:icon.academic-cap class="size-3" />
+                    <span class="hidden sm:inline">{{ __('Complete Academic Profile') }}</span>
+                    <span class="sm:hidden">{{ __('Complete now') }}</span>
+                </a>
+            </div>
+        </div>
+    @endif
 
     {{-- ══════════ HEADER + PERIOD FILTER ══════════ --}}
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">

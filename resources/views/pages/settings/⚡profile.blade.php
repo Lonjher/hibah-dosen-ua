@@ -102,21 +102,20 @@ new #[Title('Profile settings')] class extends Component {
     {
         $user = Auth::user();
 
-        // Pastikan user_id selalu terisi & tidak bisa diubah dari frontend
         $this->academicForm->user_id = $user->id;
 
         $existing = $user->userAcademicProfile;
 
         if ($existing) {
             $this->academicForm->setProfile($existing);
-            $this->academicForm->update();
+            $saved = $this->academicForm->update();
         } else {
-            $created = $this->academicForm->create();
-            // Re-hydrate form supaya terikat ke model yang baru dibuat
-            $this->academicForm->setProfile($created);
+            $saved = $this->academicForm->create();
         }
 
-        // Refresh relasi supaya pemakaian berikutnya mengambil dari DB
+        // Re-hydrate form dari model yang tersimpan (update()/create() sudah reset)
+        $this->academicForm->setProfile($saved->fresh());
+
         $user->unsetRelation('userAcademicProfile');
 
         Flux::toast(variant: 'success', text: __('Academic profile saved.'));
@@ -281,6 +280,12 @@ new #[Title('Profile settings')] class extends Component {
     public function memberSince(): string
     {
         return Auth::user()->created_at?->translatedFormat('F Y') ?? '—';
+    }
+
+    #[Computed]
+    public function hasAcademicProfile(): bool
+    {
+        return Auth::user()->userAcademicProfile()->exists();
     }
 }; ?>
 
@@ -576,11 +581,17 @@ new #[Title('Profile settings')] class extends Component {
                 @foreach ($tabs as $key => $label)
                     <button type="button" wire:click="$set('activeTab', '{{ $key }}')"
                         @class([
-                            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition',
+                            'relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition',
                             'bg-violet-600 text-white shadow-sm' => $activeTab === $key,
                             'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800' => $activeTab !== $key,
                         ])>
                         {{ $label }}
+
+                        @if ($key === 'academic' && ! $this->hasAcademicProfile)
+                            <span class="absolute top-1 right-1 size-1.5 rounded-full
+                                        bg-amber-400 dark:bg-amber-300
+                                        ring-2 ring-white dark:ring-zinc-950"></span>
+                        @endif
                     </button>
                 @endforeach
             </div>
