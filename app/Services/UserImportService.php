@@ -25,7 +25,7 @@ class UserImportService
     public const COLUMN_GUIDE = [
         'nidn' => [
             'required' => true,
-            'notes'    => '8–12 digits, must be unique',
+            'notes'    => '8–20 digits, must be unique',
         ],
         'full_name' => [
             'required' => true,
@@ -252,8 +252,8 @@ class UserImportService
 
         if ($row['nidn'] === '') {
             $errors[] = 'NIDN required';
-        } elseif (! preg_match('/^\d{8,12}$/', $row['nidn'])) {
-            $errors[] = 'NIDN must be 8–12 digits';
+        } elseif (! preg_match('/^\d{8,20}$/', $row['nidn'])) {
+            $errors[] = 'NIDN must be 8–20 digits';
         } elseif (isset($seenNidn[$row['nidn']])) {
             $errors[] = 'Duplicate NIDN in file';
         } else {
