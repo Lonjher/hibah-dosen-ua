@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method HasMany<ExternalProposal> externalProposals()
  * @method HasMany<ExternalProposal> externalResearches()
  * @method HasMany<ExternalProposal> externalDedications()
+ * @method HasOne<UserAcademicProfile> userAcademicProfile()
  */
 #[Guarded(['id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -182,5 +184,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function externalDedications(): HasMany
     {
         return $this->hasMany(ExternalProposal::class)->where('is_research', false);
+    }
+
+    /**
+     * Get the user associated with the User
+     *
+     * @return HasOne
+     */
+    public function userAcademicProfile(): HasOne
+    {
+        return $this->hasOne(userAcademicProfile::class);
     }
 }

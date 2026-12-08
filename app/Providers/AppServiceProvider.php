@@ -18,6 +18,7 @@ use App\Models\ProposalStudent;
 use App\Models\ResearchScheme;
 use App\Models\ReviewerNote;
 use App\Models\User;
+use App\Models\UserAcademicProfile;
 use App\Observers\FinalReportObserver;
 use App\Observers\OutcomeObserver;
 use App\Observers\ProgressReportObserver;
@@ -81,6 +82,8 @@ class AppServiceProvider extends ServiceProvider
 
             // ── Penelitian Eksternal ──
             'external_proposal'  => ExternalProposal::class,
+
+            'user_academic_profile' => UserAcademicProfile::class,
         ]);
 
         $this->configureDefaults();
