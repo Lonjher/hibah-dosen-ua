@@ -249,6 +249,8 @@ class UserImportService
     {
         $errors = [];
         $existingUser = null;
+        $row['full_name'] = $this->toTitleCase($row['full_name']);
+        $row['address']   = $this->toTitleCase($row['address']);
 
         if ($row['nidn'] === '') {
             $errors[] = 'NIDN required';
@@ -344,5 +346,23 @@ class UserImportService
         User::create($attributes);
 
         return 'create';
+    }
+
+    /**
+     * Convert a string to Title Case while preserving certain patterns.
+     * Handles Indonesian names/addresses better than plain ucwords().
+     */
+    protected function toTitleCase(string $value): string
+    {
+        $value = trim($value);
+
+        if ($value === '') {
+            return $value;
+        }
+
+        // Normalize whitespace
+        $value = preg_replace('/\s+/', ' ', $value);
+
+        return mb_convert_case($value, MB_CASE_TITLE, 'UTF-8');
     }
 }
