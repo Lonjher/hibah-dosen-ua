@@ -191,6 +191,6 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function userAcademicProfile(): HasOne
     {
-        return $this->hasOne(userAcademicProfile::class);
+        return $this->hasOne(UserAcademicProfile::class);
     }
 }
