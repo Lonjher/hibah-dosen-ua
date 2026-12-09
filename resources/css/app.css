@@ -923,6 +923,45 @@ select:focus[data-flux-control] {
             animation: none !important;
         }
     }
+    /* ─── Skeleton shimmer (kanan → kiri) ─── */
+    @keyframes shimmer-rtl {
+        0%   { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+
+    .skeleton-shimmer {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .skeleton-shimmer::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.75) 50%,
+            transparent 100%
+        );
+        animation: shimmer-rtl 1.8s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .dark .skeleton-shimmer::after {
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.18) 50%,
+            transparent 100%
+        );
+    }
+
+    /* Hormati preferensi aksesibilitas */
+    @media (prefers-reduced-motion: reduce) {
+        .skeleton-shimmer::after { animation: none; }
+    }
 }
 
 /* ==== Chrome date input fix — WAJIB di luar @layer ==== */

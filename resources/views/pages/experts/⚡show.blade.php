@@ -165,7 +165,7 @@ new class extends Component {
             {{-- ══════════ BODY ══════════ --}}
             <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
 
-                {{-- ─── Section: Profile Photo & Identity ─── --}}
+                {{-- ─── Section: Identity ─── --}}
                 <section class="space-y-3">
                     <header class="flex items-center gap-2">
                         <flux:icon.identification class="size-3.5 text-violet-600 dark:text-violet-400" />
@@ -176,6 +176,7 @@ new class extends Component {
                     </header>
 
                     <div class="flex flex-col sm:flex-row gap-4 items-start">
+                        {{-- Avatar / Initials --}}
                         <div class="shrink-0">
                             @if ($this->expert->user?->avatar)
                                 <img src="{{ asset('storage/' . $this->expert->user->avatar) }}"
@@ -189,67 +190,94 @@ new class extends Component {
                                 </div>
                             @endif
                         </div>
+
+                        {{-- Info grid --}}
                         <div class="flex-1 min-w-0">
+                            {{-- Full name — selalu tampil --}}
                             <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800 flex items-center gap-2">
                                 <flux:icon.user class="size-4 text-sky-600 dark:text-sky-400" />
-                                <p class="text-sm font-bold text-sky-600 dark:text-sky-400 leading-tight">{{ $this->fullName ?: __('Unknown') }}</p>
+                                <p class="text-sm font-bold text-sky-600 dark:text-sky-400 leading-tight">
+                                    {{ $this->fullName ?: __('Unknown') }}
+                                </p>
                             </div>
+
                             <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                @if ($this->expert->user?->nidn)
-                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
-                                        <div class="flex items-center gap-1.5 mb-0.5">
-                                            <flux:icon.identification class="size-3 text-sky-600 dark:text-sky-400" />
-                                            <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Nidn</p>
-                                        </div>
-                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->user?->nidn }}</p>
+                                {{-- NIDN --}}
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
+                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                        <flux:icon.identification class="size-3 text-sky-600 dark:text-sky-400" />
+                                        <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">NIDN</p>
                                     </div>
-                                @endif
-                                @if ($this->expert->user?->email)
-                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
-                                        <div class="flex items-center gap-1.5 mb-0.5">
-                                            <flux:icon.envelope class="size-3 text-sky-600 dark:text-sky-400" />
-                                            <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Email</p>
-                                        </div>
-                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->user?->email }}</p>
+                                    @if ($this->expert->user?->nidn)
+                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->user->nidn }}</p>
+                                    @else
+                                        <span class="expert-skeleton inline-block align-middle h-3 w-20 rounded-full bg-slate-300 dark:bg-zinc-700"
+                                              aria-label="{{ __('NIDN not set') }}"></span>
+                                    @endif
+                                </div>
+
+                                {{-- Email --}}
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
+                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                        <flux:icon.envelope class="size-3 text-sky-600 dark:text-sky-400" />
+                                        <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Email</p>
                                     </div>
-                                @endif
-                                @if ($this->expert->department)
-                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
-                                        <div class="flex items-center gap-1.5 mb-0.5">
-                                            <flux:icon.academic-cap class="size-3 text-sky-600 dark:text-sky-400" />
-                                            <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Department</p>
-                                        </div>
-                                        <p class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 truncate">{{ $this->expert->department }}</p>
+                                    @if ($this->expert->user?->email)
+                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->user->email }}</p>
+                                    @else
+                                        <span class="expert-skeleton inline-block align-middle h-3 w-32 rounded-full bg-slate-300 dark:bg-zinc-700"
+                                              aria-label="{{ __('Email not set') }}"></span>
+                                    @endif
+                                </div>
+
+                                {{-- Department --}}
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
+                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                        <flux:icon.academic-cap class="size-3 text-sky-600 dark:text-sky-400" />
+                                        <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Department</p>
                                     </div>
-                                @endif
-                                @if ($this->expert->faculty)
-                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
-                                        <div class="flex items-center gap-1.5 mb-0.5">
-                                            <flux:icon.building-library class="size-3 text-sky-600 dark:text-sky-400" />
-                                            <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Faculty</p>
-                                        </div>
-                                        <p class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 truncate">{{ $this->expert->faculty }}</p>
+                                    @if ($this->expert->department)
+                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->department }}</p>
+                                    @else
+                                        <span class="expert-skeleton inline-block align-middle h-3 w-24 rounded-full bg-slate-300 dark:bg-zinc-700"
+                                              aria-label="{{ __('Department not set') }}"></span>
+                                    @endif
+                                </div>
+
+                                {{-- Faculty --}}
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200 dark:border-zinc-800">
+                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                        <flux:icon.building-library class="size-3 text-sky-600 dark:text-sky-400" />
+                                        <p class="text-[9.5px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Faculty</p>
                                     </div>
-                                @endif
+                                    @if ($this->expert->faculty)
+                                        <p class="text-[11px] font-semibold truncate text-sky-600 dark:text-sky-400">{{ $this->expert->faculty }}</p>
+                                    @else
+                                        <span class="expert-skeleton inline-block align-middle h-3 w-28 rounded-full bg-slate-300 dark:bg-zinc-700"
+                                              aria-label="{{ __('Faculty not set') }}"></span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>
                 </section>
 
                 {{-- ─── Section: Expertise ─── --}}
-                @if (! empty($this->expertises))
-                    <section class="space-y-3">
-                        <header class="flex items-center gap-2">
-                            <flux:icon.light-bulb class="size-3.5 text-violet-600 dark:text-violet-400" />
-                            <h4 class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                                Expertise
-                            </h4>
+                <section class="space-y-3">
+                    <header class="flex items-center gap-2">
+                        <flux:icon.light-bulb class="size-3.5 text-violet-600 dark:text-violet-400" />
+                        <h4 class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                            Expertise
+                        </h4>
+                        @if (! empty($this->expertises))
                             <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
                                 {{ count($this->expertises) }}
                             </span>
-                            <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-700"></div>
-                        </header>
+                        @endif
+                        <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-700"></div>
+                    </header>
 
+                    @if (! empty($this->expertises))
                         <div class="flex flex-wrap gap-1.5">
                             @foreach ($this->expertises as $tag)
                                 <span class="inline-flex items-center px-2 py-1 rounded-full
@@ -260,21 +288,30 @@ new class extends Component {
                                 </span>
                             @endforeach
                         </div>
-                    </section>
-                @endif
+                    @else
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="expert-skeleton inline-block h-5 w-24 rounded-full bg-slate-200 dark:bg-zinc-800"
+                                  aria-label="{{ __('Expertise not set') }}"></span>
+                            <span class="expert-skeleton inline-block h-5 w-32 rounded-full bg-slate-200 dark:bg-zinc-800"
+                                  aria-hidden="true"></span>
+                            <span class="expert-skeleton inline-block h-5 w-20 rounded-full bg-slate-200 dark:bg-zinc-800"
+                                  aria-hidden="true"></span>
+                        </div>
+                    @endif
+                </section>
 
                 {{-- ─── Section: Researcher Identifiers ─── --}}
-                @if (! empty($this->identifierLinks))
-                    <section class="space-y-3">
-                        <header class="flex items-center gap-2">
-                            <flux:icon.globe-alt class="size-3.5 text-violet-600 dark:text-violet-400" />
-                            <h4 class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                                Researcher Identifiers
-                            </h4>
-                            <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-700"></div>
-                        </header>
+                <section class="space-y-3">
+                    <header class="flex items-center gap-2">
+                        <flux:icon.globe-alt class="size-3.5 text-violet-600 dark:text-violet-400" />
+                        <h4 class="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                            Researcher Identifiers
+                        </h4>
+                        <div class="flex-1 h-px bg-slate-200 dark:bg-zinc-700"></div>
+                    </header>
 
-                        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800/70">
+                    <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800/70">
+                        @if (! empty($this->identifierLinks))
                             @foreach ($this->identifierLinks as $label => $url)
                                 <div class="flex items-center justify-between gap-3 px-3 py-2 hover:bg-slate-50 dark:hover:bg-zinc-800/30 transition-colors">
                                     <span class="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
@@ -287,9 +324,18 @@ new class extends Component {
                                     </a>
                                 </div>
                             @endforeach
-                        </div>
-                    </section>
-                @endif
+                        @else
+                            @for ($i = 0; $i < 3; $i++)
+                                <div class="flex items-center justify-between gap-3 px-3 py-2">
+                                    <span class="expert-skeleton inline-block h-2.5 w-16 rounded-full bg-slate-200 dark:bg-zinc-800"
+                                          @if ($i === 0) aria-label="{{ __('Researcher identifiers not set') }}" @else aria-hidden="true" @endif></span>
+                                    <span class="expert-skeleton inline-block h-2.5 w-20 rounded-full bg-slate-200 dark:bg-zinc-800"
+                                          aria-hidden="true"></span>
+                                </div>
+                            @endfor
+                        @endif
+                    </div>
+                </section>
 
             </div>
 
