@@ -344,12 +344,6 @@ new class extends Component {
                         px-5 py-3.5
                         border-t border-slate-200 dark:border-zinc-700
                         bg-slate-50/50 dark:bg-zinc-900/50">
-
-                <div class="text-[10px] text-slate-400 dark:text-zinc-500 flex items-center gap-1.5">
-                    <flux:icon.hashtag class="size-3" />
-                    <span class="font-mono">ID: {{ $this->expert->id }}</span>
-                </div>
-
                 <button type="button" @click="show = false; $wire.close()"
                     class="w-full sm:w-auto px-4 py-1.5 text-[11px] font-medium rounded-full
                            text-slate-700 dark:text-zinc-300

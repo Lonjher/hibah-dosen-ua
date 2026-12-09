@@ -1251,7 +1251,7 @@
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
                 <span
-                    class="shadow-md rounded-full flex h-8 w-8 items-center justify-center  text-white transition-transform duration-300 hover:scale-110 hover:rotate-6">
+                    class="shadow-md rounded-full flex h-8 w-8 items-center justify-center text-white transition-transform duration-300 hover:scale-110 hover:rotate-6">
                     <img src="{{ asset('images/logo.webp') }}" alt="Logo" class="w-5">
                 </span>
                 <div class="flex flex-col">
