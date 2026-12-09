@@ -13,24 +13,56 @@ new #[Title('Activity Log')] class extends Component {
     public string $dateFrom = '';
     public string $dateTo = '';
 
+    /** Batch size — starts at 10, grows +10 per loadMore */
+    public int $perPage = 10;
+
+    public function updatingSearch(): void
+    {
+        $this->perPage = 10;
+    }
+    public function updatingLogName(): void
+    {
+        $this->perPage = 10;
+    }
+    public function updatingEvent(): void
+    {
+        $this->perPage = 10;
+    }
+    public function updatingDateFrom(): void
+    {
+        $this->perPage = 10;
+    }
+    public function updatingDateTo(): void
+    {
+        $this->perPage = 10;
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += 10;
+    }
+
     public function resetFilters(): void
     {
         $this->reset('search', 'logName', 'event', 'dateFrom', 'dateTo');
+        $this->perPage = 10;
     }
 
     #[On('delete-confirmed')]
     public function handleDeleteConfirmed(string $action, array $payload = []): void
     {
         match ($action) {
-            'deleteLog'     => $this->deleteLog($payload['id'] ?? null),
+            'deleteLog' => $this->deleteLog($payload['id'] ?? null),
             'deleteAllLogs' => $this->deleteAllLogs(),
-            default         => null,
+            default => null,
         };
     }
 
     public function deleteLog(?int $id): void
     {
-        if (!$id) return;
+        if (!$id) {
+            return;
+        }
 
         $log = Activity::find($id);
         if (!$log) {
@@ -48,6 +80,7 @@ new #[Title('Activity Log')] class extends Component {
         $count = $query->count();
         $query->delete();
 
+        $this->perPage = 10;
         Flux::toast("{$count} log(s) deleted.", variant: 'success');
     }
 
@@ -69,14 +102,15 @@ new #[Title('Activity Log')] class extends Component {
 
     public function render()
     {
+        // Stable ordering: created_at for chronological accuracy, id as tie-breaker
         $logs = $this->filteredQuery()
             ->with(['causer', 'subject'])
-            ->latest()
-            ->limit(500)
-            ->get();
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($this->perPage, ['*'], 'page', 1);
 
         $logNames = Activity::distinct()->pluck('log_name')->filter()->values();
-        $events   = Activity::distinct()->pluck('event')->filter()->values();
+        $events = Activity::distinct()->pluck('event')->filter()->values();
 
         return $this->view(['logs' => $logs, 'logNames' => $logNames, 'events' => $events]);
     }
@@ -108,14 +142,14 @@ new #[Title('Activity Log')] class extends Component {
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
 
                     {{-- ─────── STATS BADGE ─────── --}}
-                    @if ($logs->count() > 0)
+                    @if ($logs->total() > 0)
                         <div
                             class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                            bg-violet-50 dark:bg-violet-900/20
-                            border border-violet-100 dark:border-violet-900/40">
+                                    bg-violet-50 dark:bg-violet-900/20
+                                    border border-violet-100 dark:border-violet-900/40">
                             <flux:icon.clock class="size-3 text-violet-600 dark:text-violet-400" />
                             <span class="text-[10.5px] font-semibold text-violet-700 dark:text-violet-300">
-                                {{ $logs->count() }}
+                                {{ $logs->count() }} / {{ $logs->total() }}
                             </span>
                             <span class="text-[10px] text-violet-600/70 dark:text-violet-400/70 hidden sm:inline">
                                 logs
@@ -124,8 +158,8 @@ new #[Title('Activity Log')] class extends Component {
                     @else
                         <div
                             class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
-                            bg-slate-50 dark:bg-zinc-800/40
-                            border border-slate-100 dark:border-zinc-800">
+                                    bg-slate-50 dark:bg-zinc-800/40
+                                    border border-slate-100 dark:border-zinc-800">
                             <flux:icon.clock class="size-3 text-slate-500 dark:text-zinc-400" />
                             <span class="text-[10.5px] font-medium text-slate-500 dark:text-zinc-400">
                                 No logs
@@ -203,24 +237,24 @@ new #[Title('Activity Log')] class extends Component {
                         [&::-webkit-calendar-picker-indicator]:opacity-60
                         [&::-webkit-calendar-picker-indicator]:hover:opacity-100" />
                     </div>
+
                     {{-- ─────── DELETE ALL ─────── --}}
-                    @if ($logs->count() > 0)
+                    @if ($logs->total() > 0)
                         <div class="shrink-0 order-4 sm:order-5">
-                            <flux:button variant="danger" size="sm"
-                                x-data
+                            <flux:button variant="danger" size="sm" x-data
                                 x-on:click="$dispatch('confirm-delete', {
                                     title: 'Delete all logs?',
-                                    message: 'This will permanently delete {{ $logs->count() }} log entries matching the current filter.',
+                                    message: 'This will permanently delete {{ $logs->total() }} log entries matching the current filter.',
                                     confirmLabel: 'Delete All',
                                     action: 'deleteAllLogs',
                                     payload: {}
                                 })"
-                                icon="trash"
-                                class="!text-[10.5px] !rounded-full">
+                                icon="trash" class="!text-[10.5px] !rounded-full">
                                 Delete All
                             </flux:button>
                         </div>
                     @endif
+
                     {{-- ─────── RESET BUTTON ─────── --}}
                     @if ($search || $logName || $event || $dateFrom || $dateTo)
                         <div class="shrink-0 order-4 sm:order-5 ml-auto sm:ml-0">
@@ -494,7 +528,7 @@ new #[Title('Activity Log')] class extends Component {
                                         <div class="flex flex-col items-center gap-2 text-center">
                                             <div
                                                 class="w-11 h-11 rounded-full bg-slate-100 dark:bg-zinc-800
-                                                flex items-center justify-center">
+                                                        flex items-center justify-center">
                                                 <flux:icon.clock class="size-5 text-slate-400 dark:text-zinc-600" />
                                             </div>
                                             <div>
@@ -513,6 +547,51 @@ new #[Title('Activity Log')] class extends Component {
                                     </td>
                                 </tr>
                             @endforelse
+
+                            {{-- ══════════ INFINITE SCROLL SENTINEL ══════════ --}}
+                            @if ($logs->hasMorePages())
+                                <tr wire:key="activity-sentinel-{{ $perPage }}"
+                                    wire:intersect.margin.200px="loadMore">
+                                    <td colspan="6" class="px-4 py-4 text-center">
+
+                                        {{-- Idle state --}}
+                                        <div wire:loading.remove wire:target="loadMore"
+                                            class="inline-flex items-center gap-1.5 text-[10.5px] text-slate-400 dark:text-zinc-500">
+                                            <flux:icon.arrow-down-circle variant="micro"
+                                                class="size-3.5 animate-bounce" />
+                                            Scroll for more
+                                            <span
+                                                class="ml-1 px-1.5 py-0.5 rounded-full
+                                                         bg-slate-100 dark:bg-zinc-800
+                                                         text-[9px] font-medium text-slate-500 dark:text-zinc-400">
+                                                +{{ min(10, $logs->total() - $logs->count()) }}
+                                            </span>
+                                        </div>
+
+                                        {{-- Loading state --}}
+                                        <div wire:loading wire:target="loadMore"
+                                            class="inline-flex items-center gap-2 text-[10.5px] text-violet-600 dark:text-violet-400">
+                                            <svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10"
+                                                    stroke="currentColor" stroke-width="4"></circle>
+                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z">
+                                                </path>
+                                            </svg>
+                                            Loading more logs...
+                                        </div>
+                                    </td>
+                                </tr>
+                            @elseif ($logs->isNotEmpty() && $logs->total() > 10)
+                                <tr>
+                                    <td colspan="6" class="px-4 py-3 text-center">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                                            <flux:icon.check-circle variant="micro" class="size-3" />
+                                            All {{ $logs->total() }} logs loaded
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>
