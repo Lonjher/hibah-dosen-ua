@@ -117,12 +117,8 @@ new #[Title('Profile settings')] class extends Component
         $existing = $user->userAcademicProfile()->first();
 
         if ($existing) {
-            if (! $this->academicForm->profile) {
-                $this->academicForm->profile = $existing;
-            }
+            $this->academicForm->bindForUpdate($existing);
             $this->academicForm->update();
-        } else {
-            $this->academicForm->create();
         }
 
         // Sinkronisasi UI setelah data benar-benar tersimpan

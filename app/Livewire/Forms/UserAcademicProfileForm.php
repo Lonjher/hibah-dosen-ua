@@ -48,6 +48,11 @@ class UserAcademicProfileForm extends Form
         ];
     }
 
+    public function bindForUpdate(UserAcademicProfile $profile): void
+    {
+        $this->profile = $profile;
+    }
+
     public function setProfile(UserAcademicProfile $profile): void
     {
         $this->profile = $profile;
