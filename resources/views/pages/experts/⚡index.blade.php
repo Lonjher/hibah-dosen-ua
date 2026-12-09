@@ -23,14 +23,29 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
     /** Batch size & jumlah yang saat ini ditampilkan */
     public int $perPage = 9;
 
-    public function updatingSearch(): void    { $this->resetBatch(); }
-    public function updatingFaculty(): void   { $this->resetBatch(); }
-    public function updatingDepartment(): void { $this->resetBatch(); }
-    public function updatingSort(): void      { $this->resetBatch(); }
+    public function updatingSearch(): void
+    {
+        $this->resetBatch();
+    }
+    public function updatingFaculty(): void
+    {
+        $this->resetBatch();
+    }
+    public function updatingDepartment(): void
+    {
+        $this->resetBatch();
+    }
+    public function updatingSort(): void
+    {
+        $this->resetBatch();
+    }
 
     protected function resetBatch(): void
     {
         $this->perPage = 9;
+
+        // Bust computed cache agar hasil filter baru langsung dipakai
+        unset($this->experts, $this->hasMore);
     }
 
     protected function baseQuery()
@@ -53,9 +68,7 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
             })
             ->when($this->faculty !== '', fn($q) => $q->where('faculty', $this->faculty))
             ->when($this->department !== '', fn($q) => $q->where('department', $this->department))
-            ->when($this->sort === 'name', fn($q) => $q->orderBy(
-                \App\Models\User::select('full_name')->whereColumn('users.id', 'user_academic_profiles.user_id')
-            ))
+            ->when($this->sort === 'name', fn($q) => $q->orderBy(\App\Models\User::select('full_name')->whereColumn('users.id', 'user_academic_profiles.user_id')))
             ->when($this->sort === 'newest', fn($q) => $q->latest())
             ->when($this->sort === 'department', fn($q) => $q->orderBy('department'));
     }
@@ -80,6 +93,10 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
         }
 
         $this->perPage += 9;
+
+        // WAJIB di Livewire 4: bust computed cache agar render berikutnya
+        // memakai perPage yang baru.
+        unset($this->experts, $this->hasMore);
     }
 
     #[Computed]
@@ -109,10 +126,12 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
     {
         $this->reset('search', 'faculty', 'department', 'sort');
         $this->perPage = 9;
+
+        unset($this->experts, $this->hasMore);
     }
 }; ?>
 
-<div class="relative min-h-screen bg-stone-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 overflow-hidden"
+<div class="relative min-h-screen flex flex-col bg-stone-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 overflow-hidden"
     x-data="{ scrolled: false }" x-init="window.addEventListener('scroll', () => scrolled = window.scrollY > 10)">
 
     {{-- ========== ANIMATED GRADIENT BACKGROUND (pakai utility app.css) ========== --}}
@@ -159,15 +178,6 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                     </span>
                 </div>
             </a>
-
-            <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
-                <a href="{{ route('experts') }}" wire:navigate
-                    class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs
-                           dark:bg-emerald-900/40 dark:text-emerald-300">
-                    {{ __('Experts') }}
-                </a>
-            </nav>
-
             <div class="flex items-center gap-1.5">
                 <button type="button" x-data
                     x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
@@ -207,7 +217,7 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
     </header>
 
     {{-- ==================== MAIN ==================== --}}
-    <main class="relative">
+    <main class="relative flex-1">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
             {{-- Hero ringkas --}}
@@ -231,7 +241,7 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                                shadow-sm hover:bg-white hover:text-emerald-700
                                hover:border-emerald-200 dark:hover:border-emerald-700/50
                                transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
-                        <flux:icon.book-open-text variant="micro" class="size-3" />
+                        <flux:icon.home class="size-4" />
                         {{ __('Back to Home') }}
                     </a>
                 </div>
@@ -348,7 +358,8 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                                             {{ collect([$expert->department, $expert->faculty])->filter()->implode(' · ') }}
                                         </span>
                                     @else
-                                        <span class="skeleton-shimmer inline-block align-middle
+                                        <span
+                                            class="skeleton-shimmer inline-block align-middle
                                                     h-2.5 sm:h-3 w-24 sm:w-32
                                                     rounded-full
                                                     bg-slate-200 dark:bg-zinc-800"
@@ -376,7 +387,8 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                                 </div>
                             @else
                                 <div class="flex flex-wrap gap-1">
-                                    <span class="expert-skeleton inline-block align-middle
+                                    <span
+                                        class="expert-skeleton inline-block align-middle
                                                 h-3 sm:h-3.5
                                                 w-32 sm:w-44
                                                 rounded-full
@@ -394,7 +406,8 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                                 ])->filter();
                             @endphp
 
-                            <div class="hidden sm:flex flex-wrap gap-1 pt-1.5 border-t border-slate-100 dark:border-zinc-800">
+                            <div
+                                class="hidden sm:flex flex-wrap gap-1 pt-1.5 border-t border-slate-100 dark:border-zinc-800">
                                 @if ($ids->isNotEmpty())
                                     @foreach ($ids as $label => $val)
                                         <span
@@ -407,19 +420,23 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                                     @endforeach
                                 @else
                                     {{-- Placeholder 4 pill sejajar meniru jumlah identifier maksimum --}}
-                                    <span class="expert-skeleton inline-block align-middle
+                                    <span
+                                        class="expert-skeleton inline-block align-middle
                                                 h-3 w-10
                                                 rounded-full bg-slate-200 dark:bg-zinc-800"
                                         aria-label="{{ __('Identifiers not set') }}"></span>
-                                    <span class="expert-skeleton inline-block align-middle
+                                    <span
+                                        class="expert-skeleton inline-block align-middle
                                                 h-3 w-9
                                                 rounded-full bg-slate-200 dark:bg-zinc-800"
                                         aria-hidden="true"></span>
-                                    <span class="expert-skeleton inline-block align-middle
+                                    <span
+                                        class="expert-skeleton inline-block align-middle
                                                 h-3 w-8
                                                 rounded-full bg-slate-200 dark:bg-zinc-800"
                                         aria-hidden="true"></span>
-                                    <span class="expert-skeleton inline-block align-middle
+                                    <span
+                                        class="expert-skeleton inline-block align-middle
                                                 h-3 w-11
                                                 rounded-full bg-slate-200 dark:bg-zinc-800"
                                         aria-hidden="true"></span>
@@ -507,18 +524,42 @@ new #[Layout('layouts.auth')] #[Title('Experts')] class extends Component {
                 @endforelse
             </div>
 
-            {{-- Pagination (sebelumnya tidak ada — opsional tapi disarankan) --}}
-            @if ($this->experts->hasPages())
-                <div class="mt-4">
-                    {{ $this->experts->links() }}
+            {{-- Sentinel infinite scroll --}}
+            @if ($this->hasMore)
+                <div wire:intersect="loadMore" wire:key="infinite-sentinel" aria-live="polite"
+                    class="col-span-full flex items-center justify-center pt-4 pb-2">
+
+                    {{-- Idle state (belum terpicu) --}}
+                    <div wire:loading.remove wire:target="loadMore"
+                        class="flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-zinc-500">
+                        <flux:icon.arrow-down-circle variant="micro" class="size-3.5 animate-bounce" />
+                        {{ __('Scroll for more') }}
+                    </div>
+
+                    {{-- Loading state --}}
+                    <div wire:loading wire:target="loadMore"
+                        class="flex items-center gap-2 text-[11px] text-emerald-600 dark:text-emerald-400">
+                        <svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                        </svg>
+                        {{ __('Loading more experts...') }}
+                    </div>
+                </div>
+            @elseif ($this->experts->isNotEmpty())
+                <div
+                    class="col-span-full flex items-center justify-center gap-1.5
+                    pt-4 pb-2 text-[11px] text-slate-400 dark:text-zinc-500">
+                    <flux:icon.check-circle variant="micro" class="size-3.5" />
+                    {{ __('You have reached the end — showing all :count experts.', ['count' => $this->experts->total()]) }}
                 </div>
             @endif
         </div>
     </main>
 
-    <footer
-        class="relative mt-6 border-t border-slate-200/70 dark:border-zinc-800/70
-                   bg-white/60 dark:bg-zinc-950/60 backdrop-blur-xl">
+    <footer class="relative mt-auto border-t border-slate-200/70 dark:border-zinc-800/70
+               bg-white/60 dark:bg-zinc-950/60 backdrop-blur-xl">
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3
                     flex flex-col sm:flex-row items-center justify-between gap-2">

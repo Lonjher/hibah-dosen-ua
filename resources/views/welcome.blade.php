@@ -8,7 +8,7 @@
         content="Integrated Grant Portal for Research & Community Service at Universitas Annuqayah (SIAP RISET) — from proposal submission to final reporting in one workflow.">
 
     <title>{{ __('Welcome') }} - {{ config('app.name', 'Siap Riset') }}</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('images/logo.webp') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
