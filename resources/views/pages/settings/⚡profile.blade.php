@@ -110,33 +110,31 @@ new #[Title('Profile settings')] class extends Component
     }
 
     public function updateAcademicProfile(): void
-{
-    $user = Auth::user();
+    {
+        $user = Auth::user();
+        $this->academicForm->user_id = $user->id;
 
-    $this->academicForm->user_id = $user->id;
+        $existing = $user->userAcademicProfile()->first();
 
-    // Cek apakah profil ada di database
-    $existing = $user->userAcademicProfile()->first();
+        if ($existing) {
+            if (! $this->academicForm->profile) {
+                $this->academicForm->profile = $existing;
+            }
+            $this->academicForm->update();
+        } else {
+            $this->academicForm->create();
+        }
 
-    if ($existing) {
-        // Beritahu form model apa yang akan di-update
-        $this->academicForm->setProfile($existing);
-        $this->academicForm->update();
-    } else {
-        $this->academicForm->create();
+        // Sinkronisasi UI setelah data benar-benar tersimpan
+        $user->refresh();
+        $user->load('userAcademicProfile');
+
+        if ($user->userAcademicProfile) {
+            $this->academicForm->setProfile($user->userAcademicProfile);
+        }
+
+        Flux::toast(variant: 'success', text: __('Academic profile saved.'));
     }
-
-    // Refresh state user untuk UI
-    $user->refresh();
-    $user->load('userAcademicProfile');
-
-    // Re-bind data dari DB ke Form agar sinkron
-    if ($user->userAcademicProfile) {
-        $this->academicForm->setProfile($user->userAcademicProfile);
-    }
-
-    Flux::toast(variant: 'success', text: __('Academic profile saved.'));
-}
 
     public function removeAvatar(): void
     {

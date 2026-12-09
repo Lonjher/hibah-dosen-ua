@@ -14,7 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Siap Riset'),
-    'desc_name' => env('APP_DESC_NAME', 'Sistem Informasi dan Administrasi Pengabdian dan Riset'),
+    'desc_name' => env('APP_DESC_NAME', 'Sistem Informasi Administrasi Pengabdian dan Riset'),
 
     /*
     |--------------------------------------------------------------------------

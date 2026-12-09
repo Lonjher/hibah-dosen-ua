@@ -386,12 +386,12 @@
             {{-- Logo --}}
             <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0 group">
                 <span
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-6deg]">
+                    class="shadow-sm shadow-emerald-500/20 flex h-8 w-8 items-center justify-center rounded-full text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                     <img src="{{ asset('images/logo.webp') }}" alt="Logo" class="w-5">
                 </span>
-                <div class="flex flex-col justify-center">
+                <div class=" flex-col justify-center ">
                     <span class="font-heading font-semibold text-slate-900 dark:text-white text-sm leading-tight tracking-tight">{{ config('app.name', 'Siap Riset') }}</span>
-                    <span class="text-[11px] text-slate-500 dark:text-zinc-400 leading-none">{{ config('app.desc_name', 'Sistem Informasi dan Administrasi Pengabdian dan Riset') }}</span>
+                    <span class="hidden lg:flex text-[11px] text-slate-500 dark:text-zinc-400 leading-none">{{ config('app.desc_name', 'Sistem Informasi Administrasi Pengabdian dan Riset') }}</span>
                 </div>
             </a>
 
@@ -422,7 +422,7 @@
                     x-data
                     x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
                     :aria-label="$flux.appearance === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-                    class="rounded-full cursor-pointer p-2 text-stone-500 transition-all duration-300
+                    class="shadow-sm shadow-emerald-500/20 rounded-full cursor-pointer p-2 text-stone-500 transition-all duration-300
                         hover:bg-stone-100 hover:scale-110
                         dark:text-zinc-400 dark:hover:bg-zinc-800">
                     {{-- Ikon bulan (muncul saat light) --}}
