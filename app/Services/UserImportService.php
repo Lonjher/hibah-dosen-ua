@@ -327,7 +327,7 @@ class UserImportService
             'full_name' => $data['full_name'],
             'email' => $data['email'],
             'birthday' => date('Y-m-d', strtotime($data['birthday'])),
-            'email_verified_at' => now(),
+            'email_verified_at' => null,
             'gender' => strtolower($data['gender']),
             'phone_number' => $data['phone_number'] ?? null,
             'address' => $data['address'],
